@@ -92,7 +92,7 @@
       padding: 3px;
       background: rgba(5, 11, 31, 0.5);
     }
-    .views button, .views .game-link {
+    .views button {
       all: unset;
       cursor: pointer;
       padding: 0.35rem 1rem;
@@ -393,7 +393,7 @@
         #2a4f9e 0 6%, #234590 6% 12%, #1d3a80 12% 20%, #183170 20% 30%,
         #132862 30% 42%, #0f2054 42% 55%, #0b1845 55% 70%, #081236 70% 85%, #050b1f 85% 100%);
     }
-    h1, .views button, .views .game-link, .era-head h3, .era-head .years, .columns, .label,
+    h1, .views button, .era-head h3, .era-head .years, .columns, .label,
     .map-help, .map-star .name, .era-name, .log .kicker, .log h3 {
       font-family: var(--px);
       font-weight: 400;
@@ -420,9 +420,7 @@
     }
 
     .views { border-radius: 0; border: 3px solid #fff; padding: 3px; }
-    .views button, .views .game-link { border-radius: 0; font-size: 0.65rem; padding: 0.55rem 0.9rem; }
-    .views .game-link { color: #ffd36e; }
-    .views .game-link:hover, .views .game-link:focus-visible { background: #ffd36e; color: var(--space); }
+    .views button { border-radius: 0; font-size: 0.65rem; padding: 0.55rem 0.9rem; }
 
     .planet, .planet.rocky, .planet.ringed {
       width: 38px; height: 25px;
@@ -821,7 +819,6 @@
       <div class="views" role="group" aria-label="Choose a view">
         <button type="button" id="show-map" aria-pressed="true">Star map</button>
         <button type="button" id="show-timeline" aria-pressed="false">Timeline</button>
-        <a href="heist.html" class="game-link">Game</a>
       </div>
     </header>
 
