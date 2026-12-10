@@ -285,6 +285,32 @@
     .map #map-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
     .map .path { stroke: rgba(255,255,255,0.25); stroke-width: 1.5; stroke-dasharray: 2 7; fill: none; }
     .map .const { stroke: rgba(170, 200, 255, 0.55); stroke-width: 1; fill: none; }
+    .map-nav {
+      display: none;
+      position: absolute;
+      right: 0.55rem;
+      bottom: 0.55rem;
+      left: auto;
+      z-index: 9;
+      padding: 0;
+      justify-content: flex-end;
+      gap: 0.45rem;
+      pointer-events: none;
+      background: none;
+    }
+    .map-nav button {
+      pointer-events: auto;
+      font: 400 0.55rem/1.5 var(--px, "Press Start 2P", monospace);
+      color: #fff;
+      background: #0e1f4d;
+      border: 3px solid #fff;
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
+      padding: 0.55rem 0.75rem;
+      cursor: pointer;
+      min-width: 4.6rem;
+    }
+    .map-nav button:hover, .map-nav button:focus-visible { background: #2a4f9e; color: #ffe066; }
+    .map-nav button:disabled { opacity: 0.35; cursor: default; }
     .map-star {
       all: unset;
       position: absolute;
@@ -392,16 +418,22 @@
       .work .pop, .projects .pop { left: 0; right: auto; width: 100%; }
       /* Star map: taller phone layout so planets aren't crushed together */
       .map {
-        height: min(78dvh, 640px);
-        min-height: 520px;
+        height: min(84dvh, 720px);
+        min-height: 580px;
         max-width: 100%;
+        padding-top: 2.75rem;
+        padding-bottom: 2.6rem;
+        box-sizing: border-box;
       }
       .map-help { font-size: 0.48rem; line-height: 1.85; margin-bottom: 0.55rem; }
-      .map .galaxy-name { font-size: 0.4rem; }
-      .map .era-name { font-size: 0.4rem; line-height: 1.5; }
-      .map-star .name { font-size: 0.45rem; max-width: 7.5rem; }
-      .map .planet, .map .planet.rocky, .map .planet.ringed { width: 30px; height: 20px; }
-      .map-star { width: 30px; height: 20px; margin: -10px 0 0 -15px; }
+      .map .galaxy-name { font-size: 0.38rem; }
+      .map .era-name { font-size: 0.36rem; line-height: 1.45; }
+      .map-star .name { font-size: 0.42rem; max-width: 6.5rem; }
+      .map .planet, .map .planet.rocky, .map .planet.ringed { width: 24px; height: 16px; }
+      .map-star { width: 24px; height: 16px; margin: -8px 0 0 -12px; }
+      .map-nav { display: flex; }
+      .orbit { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+      .orbit.big { width: 68px; height: 68px; margin: -34px 0 0 -34px; }
       .log { min-height: 5.5rem; padding: 0.75rem 0.85rem; }
       .log h3 { font-size: 0.7rem; }
       .log .kicker { font-size: 0.48rem; }
@@ -752,6 +784,17 @@
       visibility: hidden;
     }
     .hud.show { visibility: visible; }
+    @media (max-width: 720px) {
+      .map .hud {
+        top: 0.45rem;
+        left: 0.55rem;
+        right: 0.55rem;
+        max-width: none;
+        font-size: 0.48rem;
+        line-height: 1.55;
+        padding: 0.4rem 0.5rem;
+      }
+    }
     .pop ul.roles { margin: 0.6rem 0 0; padding-left: 1.1rem; }
     .pop ul.roles li + li { margin-top: 0.3rem; }
 
@@ -1215,11 +1258,15 @@
 
     <!-- ================= Star map view ================= -->
     <section class="map-wrap" id="map-view" aria-label="Star map">
-      <p class="map-help">The ship follows the route through time. Tap a planet to fly there. On a keyboard, use the arrow keys to move one planet at a time.</p>
+      <p class="map-help">The ship follows the route through time. Tap a planet to fly there. On a phone, use Prev / Next. On a keyboard, use the arrow keys.</p>
       <div class="map" id="map" tabindex="0" aria-describedby="log">
         <div class="hud" id="hud" aria-hidden="true"></div>
         <svg id="map-lines" aria-hidden="true"></svg>
-        <svg class="ship" id="ship" viewBox="0 0 11 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="0" width="1" height="1" fill="#f4f7ff"/><rect x="4" y="1" width="1" height="1" fill="#f4f7ff"/><rect x="5" y="1" width="1" height="1" fill="#f4f7ff"/><rect x="6" y="1" width="1" height="1" fill="#f4f7ff"/><rect x="4" y="2" width="1" height="1" fill="#f4f7ff"/><rect x="5" y="2" width="1" height="1" fill="#4aa3ff"/><rect x="6" y="2" width="1" height="1" fill="#f4f7ff"/><rect x="3" y="3" width="1" height="1" fill="#f4f7ff"/><rect x="4" y="3" width="1" height="1" fill="#f4f7ff"/><rect x="5" y="3" width="1" height="1" fill="#4aa3ff"/><rect x="6" y="3" width="1" height="1" fill="#f4f7ff"/><rect x="7" y="3" width="1" height="1" fill="#f4f7ff"/><rect x="3" y="4" width="1" height="1" fill="#f4f7ff"/><rect x="4" y="4" width="1" height="1" fill="#f4f7ff"/><rect x="5" y="4" width="1" height="1" fill="#f4f7ff"/><rect x="6" y="4" width="1" height="1" fill="#f4f7ff"/><rect x="7" y="4" width="1" height="1" fill="#f4f7ff"/><rect x="2" y="5" width="1" height="1" fill="#ff5a5a"/><rect x="3" y="5" width="1" height="1" fill="#f4f7ff"/><rect x="4" y="5" width="1" height="1" fill="#f4f7ff"/><rect x="5" y="5" width="1" height="1" fill="#f4f7ff"/><rect x="6" y="5" width="1" height="1" fill="#f4f7ff"/><rect x="7" y="5" width="1" height="1" fill="#f4f7ff"/><rect x="8" y="5" width="1" height="1" fill="#ff5a5a"/><rect x="1" y="6" width="1" height="1" fill="#ff5a5a"/><rect x="2" y="6" width="1" height="1" fill="#ff5a5a"/><rect x="3" y="6" width="1" height="1" fill="#f4f7ff"/><rect x="4" y="6" width="1" height="1" fill="#f4f7ff"/><rect x="5" y="6" width="1" height="1" fill="#f4f7ff"/><rect x="6" y="6" width="1" height="1" fill="#f4f7ff"/><rect x="7" y="6" width="1" height="1" fill="#f4f7ff"/><rect x="8" y="6" width="1" height="1" fill="#ff5a5a"/><rect x="9" y="6" width="1" height="1" fill="#ff5a5a"/><rect x="0" y="7" width="1" height="1" fill="#ff5a5a"/><rect x="1" y="7" width="1" height="1" fill="#ff5a5a"/><rect x="3" y="7" width="1" height="1" fill="#f4f7ff"/><rect x="4" y="7" width="1" height="1" fill="#f4f7ff"/><rect x="5" y="7" width="1" height="1" fill="#f4f7ff"/><rect x="6" y="7" width="1" height="1" fill="#f4f7ff"/><rect x="7" y="7" width="1" height="1" fill="#f4f7ff"/><rect x="9" y="7" width="1" height="1" fill="#ff5a5a"/><rect x="10" y="7" width="1" height="1" fill="#ff5a5a"/><rect x="0" y="8" width="1" height="1" fill="#ff5a5a"/><rect x="3" y="8" width="1" height="1" fill="#f4f7ff"/><rect x="4" y="8" width="1" height="1" fill="#f4f7ff"/><rect x="6" y="8" width="1" height="1" fill="#f4f7ff"/><rect x="7" y="8" width="1" height="1" fill="#f4f7ff"/><rect x="10" y="8" width="1" height="1" fill="#ff5a5a"/><g class="flame"><g class="f1"><rect x="3" y="9" width="1" height="1" fill="#ff8a2a"/><rect x="4" y="9" width="1" height="1" fill="#ffe066"/><rect x="6" y="9" width="1" height="1" fill="#ffe066"/><rect x="7" y="9" width="1" height="1" fill="#ff8a2a"/><rect x="3" y="10" width="1" height="1" fill="#ffe066"/><rect x="7" y="10" width="1" height="1" fill="#ffe066"/><rect x="3" y="11" width="1" height="1" fill="#ffe066"/><rect x="7" y="11" width="1" height="1" fill="#ffe066"/></g><g class="f2"><rect x="3" y="9" width="1" height="1" fill="#ffe066"/><rect x="4" y="9" width="1" height="1" fill="#ff8a2a"/><rect x="6" y="9" width="1" height="1" fill="#ff8a2a"/><rect x="7" y="9" width="1" height="1" fill="#ffe066"/><rect x="3" y="10" width="1" height="1" fill="#ff8a2a"/><rect x="7" y="10" width="1" height="1" fill="#ff8a2a"/></g></g></svg>
+        <svg class="ship" id="ship" viewBox="0 0 11 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="0" width="1" height="1" fill="#f4f7ff"/><rect x="4" y="1" width="1" height="1" fill="#f4f7ff"/><rect x="5" y="1" width="1" height="1" fill="#f4f7ff"/><rect x="6" y="1" width="1" height="1" fill="#f4f7ff"/><rect x="4" y="2" width="1" height="1" fill="#f4f7ff"/><rect x="5" y="2" width="1" height="1" fill="#4aa3ff"/><rect x="6" y="2" width="1" height="1" fill="#f4f7ff"/><rect x="3" y="3" width="1" height="1" fill="#f4f7ff"/><rect x="4" y="3" width="1" height="1" fill="#f4f7ff"/><rect x="5" y="3" width="1" height="1" fill="#4aa3ff"/><rect x="6" y="3" width="1" height="1" fill="#f4f7ff"/><rect x="7" y="3" width="1" height="1" fill="#f4f7ff"/><rect x="3" y="4" width="1" height="1" fill="#f4f7ff"/><rect x="4" y="4" width="1" height="1" fill="#f4f7ff"/><rect x="5" y="4" width="1" height="1" fill="#f4f7ff"/><rect x="6" y="4" width="1" height="1" fill="#f4f7ff"/><rect x="7" y="4" width="1" height="1" fill="#f4f7ff"/><rect x="2" y="5" width="1" height="1" fill="#ff5a5a"/><rect x="3" y="5" width="1" height="1" fill="#f4f7ff"/><rect x="4" y="5" width="1" height="1" fill="#f4f7ff"/><rect x="5" y="5" width="1" height="1" fill="#f4f7ff"/><rect x="6" y="5" width="1" height="1" fill="#f4f7ff"/><rect x="7" y="5" width="1" height="1" fill="#f4f7ff"/><rect x="8" y="5" width="1" height="1" fill="#ff5a5a"/><rect x="1" y="6" width="1" height="1" fill="#ff5a5a"/><rect x="2" y="6" width="1" height="1" fill="#ff5a5a"/><rect x="3" y="6" width="1" height="1" fill="#f4f7ff"/><rect x="4" y="6" width="1" height="1" fill="#f4f7ff"/><rect x="5" y="6" width="1" height="1" fill="#f4f7ff"/><rect x="6" y="6" width="1" height="1" fill="#f4f7ff"/><rect x="7" y="6" width="1" height="1" fill="#ff5a5a"/><rect x="8" y="6" width="1" height="1" fill="#ff5a5a"/><rect x="9" y="6" width="1" height="1" fill="#ff5a5a"/><rect x="0" y="7" width="1" height="1" fill="#ff5a5a"/><rect x="1" y="7" width="1" height="1" fill="#ff5a5a"/><rect x="3" y="7" width="1" height="1" fill="#f4f7ff"/><rect x="4" y="7" width="1" height="1" fill="#f4f7ff"/><rect x="5" y="7" width="1" height="1" fill="#f4f7ff"/><rect x="6" y="7" width="1" height="1" fill="#f4f7ff"/><rect x="7" y="7" width="1" height="1" fill="#f4f7ff"/><rect x="9" y="7" width="1" height="1" fill="#ff5a5a"/><rect x="10" y="7" width="1" height="1" fill="#ff5a5a"/><rect x="0" y="8" width="1" height="1" fill="#ff5a5a"/><rect x="3" y="8" width="1" height="1" fill="#f4f7ff"/><rect x="4" y="8" width="1" height="1" fill="#f4f7ff"/><rect x="6" y="8" width="1" height="1" fill="#f4f7ff"/><rect x="7" y="8" width="1" height="1" fill="#f4f7ff"/><rect x="10" y="8" width="1" height="1" fill="#ff5a5a"/><g class="flame"><g class="f1"><rect x="3" y="9" width="1" height="1" fill="#ff8a2a"/><rect x="4" y="9" width="1" height="1" fill="#ffe066"/><rect x="6" y="9" width="1" height="1" fill="#ffe066"/><rect x="7" y="9" width="1" height="1" fill="#ff8a2a"/><rect x="3" y="10" width="1" height="1" fill="#ffe066"/><rect x="7" y="10" width="1" height="1" fill="#ffe066"/><rect x="3" y="11" width="1" height="1" fill="#ffe066"/><rect x="7" y="11" width="1" height="1" fill="#ffe066"/></g><g class="f2"><rect x="3" y="9" width="1" height="1" fill="#ffe066"/><rect x="4" y="9" width="1" height="1" fill="#ff8a2a"/><rect x="6" y="9" width="1" height="1" fill="#ff8a2a"/><rect x="7" y="9" width="1" height="1" fill="#ffe066"/><rect x="3" y="10" width="1" height="1" fill="#ff8a2a"/><rect x="7" y="10" width="1" height="1" fill="#ff8a2a"/></g></g></svg>
+        <div class="map-nav" role="group" aria-label="Fly along the route">
+          <button type="button" id="map-prev">Prev</button>
+          <button type="button" id="map-next">Next</button>
+        </div>
       </div>
       <div class="log" id="log" aria-live="polite">
         <p class="kicker">Mission log</p>
@@ -1457,12 +1504,12 @@
       'Mission 2 · Salesforce and Tableau': [68, 70],
       'Mission 3 · Now': [86, 28]
     };
-    // Phone: more vertical breathing room so Home/Code galaxies don't crush together.
+    // Phone: pull eras apart so constellations don't sit on top of each other.
     var eraSpotsNarrow = {
-      'Home galaxy': [28, 78],
-      'Mission 1 · Ada Developers Academy': [42, 48],
-      'Mission 2 · Salesforce and Tableau': [70, 62],
-      'Mission 3 · Now': [74, 20]
+      'Home galaxy': [24, 84],
+      'Mission 1 · Ada Developers Academy': [48, 42],
+      'Mission 2 · Salesforce and Tableau': [74, 64],
+      'Mission 3 · Now': [70, 24]
     };
     function mapNarrow() { return map.clientWidth > 0 && map.clientWidth < 560; }
     function eraSpots() { return mapNarrow() ? eraSpotsNarrow : eraSpotsWide; }
@@ -1507,12 +1554,12 @@
     var galaxies = [
       { cls: 'before', name: 'Home galaxy', seed: 7,
         wide: { box: [17, 63, 27, 60], label: [17, 29] },
-        narrow: { box: [30, 76, 48, 42], label: [30, 52] },
+        narrow: { box: [24, 82, 42, 36], label: [24, 58] },
         palette: ['rgba(150,60,110,0.24)', 'rgba(205,90,140,0.4)', 'rgba(245,140,160,0.6)', 'rgba(255,200,190,0.85)', '#fff4e6'],
         inner: ['rgba(220,120,110,0.26)', 'rgba(250,165,120,0.45)', 'rgba(255,205,150,0.65)', 'rgba(255,235,200,0.9)', '#fffaf0'] },
       { cls: 'code', name: 'Code galaxy', seed: 3,
         wide: { box: [70, 50, 58, 94], label: [70, 6] },
-        narrow: { box: [68, 38, 62, 72], label: [68, 4] },
+        narrow: { box: [72, 42, 54, 54], label: [72, 10] },
         palette: ['rgba(90,40,170,0.24)', 'rgba(140,60,210,0.4)', 'rgba(185,110,245,0.58)', 'rgba(225,185,255,0.82)', '#fbf4ff'],
         inner: ['rgba(60,90,200,0.26)', 'rgba(90,150,240,0.45)', 'rgba(140,200,255,0.65)', 'rgba(205,238,255,0.9)', '#ffffff'] }
     ];
@@ -1555,7 +1602,7 @@
       var qStar = {
         title: qTitle, sub: ql.querySelector('small').textContent, html: q.querySelector('.pop').innerHTML,
         era: 'Home galaxy', loose: true, quest: true, kind: 'comet',
-        offX: 0, offY: 0, widePos: [35, 48], narrowPos: [48, 58], moons: [], el: cb
+        offX: 0, offY: 0, widePos: [35, 48], narrowPos: [38, 70], moons: [], el: cb
       };
       cb.addEventListener('click', function (e) { e.stopPropagation(); flyTo(qStar); revealLog(); });
       map.appendChild(cb);
@@ -1578,8 +1625,11 @@
     })();
     // Loose planets (no constellation) in the Home galaxy, newest first like the timeline.
     var loosePattern = [[7, -15], [-4, -6], [6, 4], [-5, 13]];
+    var loosePatternNarrow = [[-2, -14], [-6, -5], [7, 5], [-7, 14]];
     // Star patterns around a constellation's center, in percent offsets.
     var pattern = [[0, -15], [11, -4], [7, 12], [-7, 12], [-11, -4]];
+    // Phone: stretch constellations so sibling planets don't sit on top of each other.
+    var patternNarrow = [[0, -18], [16, -2], [14, 8], [-14, 8], [-16, -2]];
 
     var stars = [];
     var eraLabels = [];
@@ -1593,7 +1643,11 @@
         var label = entry.querySelector('.label');
         var count = eraEl.querySelectorAll('.side.work .entry').length;
         var shape = count === 2 ? [[-6, -6], [6, 6]] : count === 3 ? [[0, -12], [10, 6], [-10, 6]] : pattern;
+        var shapeN = count === 2
+          ? (name.indexOf('Mission 3') === 0 ? [[-14, -2], [14, 8]] : [[-14, 1], [14, -1]])
+          : count === 3 ? [[0, -16], [14, 8], [-14, 8]] : patternNarrow;
         var off = loose ? loosePattern[i % loosePattern.length] : (count === 1 ? [0, 0] : shape[i % shape.length]);
+        var offN = loose ? loosePatternNarrow[i % loosePatternNarrow.length] : (count === 1 ? [0, 0] : shapeN[i % shapeN.length]);
         var star = {
           title: label.childNodes[0].textContent.trim(),
           sub: label.querySelector('small').textContent,
@@ -1603,6 +1657,8 @@
           kind: entry.querySelector('.planet').classList.contains('ringed') ? 'ringed' : 'rocky',
           offX: off[0],
           offY: off[1],
+          offXn: offN[0],
+          offYn: offN[1],
           px: center[0] + off[0],
           py: center[1] + off[1]
         };
@@ -1667,13 +1723,16 @@
     function placeStarEl(star, scale) {
       var spots = eraSpots();
       var center = spots[star.era] || eraSpotsWide[star.era] || [50, 50];
-      var sx = scale == null ? (mapNarrow() ? 0.72 : 1) : scale;
+      var narrow = mapNarrow();
+      var sx = scale == null ? (narrow ? 0.78 : 1) : scale;
       if (star.widePos) {
-        var pos = mapNarrow() ? star.narrowPos : star.widePos;
+        var pos = narrow ? star.narrowPos : star.widePos;
         star.px = pos[0]; star.py = pos[1];
       } else {
-        star.px = center[0] + star.offX * sx;
-        star.py = center[1] + star.offY * sx;
+        var ox = narrow && star.offXn != null ? star.offXn : star.offX;
+        var oy = narrow && star.offYn != null ? star.offYn : star.offY;
+        star.px = center[0] + ox * sx;
+        star.py = center[1] + oy * sx;
       }
       star.el.style.left = star.px + '%';
       star.el.style.top = star.py + '%';
@@ -1683,7 +1742,7 @@
         star.orbit.style.left = star.px + '%';
         star.orbit.style.top = star.py + '%';
       }
-      var moonScale = mapNarrow() ? 0.78 : 1;
+      var moonScale = mapNarrow() ? 0.62 : 1;
       star.moons.forEach(function (m) {
         var rad = Math.round(m.rad * moonScale);
         m.el.style.left = 'calc(' + star.px + '% + ' + Math.round(Math.cos(m.angle) * rad) + 'px)';
@@ -1693,7 +1752,7 @@
       });
     }
     function placeMapStars() {
-      var scale = mapNarrow() ? 0.72 : 1;
+      var scale = mapNarrow() ? 0.78 : 1;
       stars.forEach(function (star) { placeStarEl(star, scale); });
       questStars.forEach(function (star) { placeStarEl(star, scale); });
       if (eggStar) placeStarEl(eggStar, scale);
@@ -1701,9 +1760,9 @@
         var center = eraSpots()[item.era] || eraSpotsWide[item.era];
         var lowest = Math.max.apply(null, item.stars.map(function (st) { return st.py; }));
         var highest = Math.min.apply(null, item.stars.map(function (st) { return st.py; }));
-        var below = lowest + (mapNarrow() ? 9 : 11);
+        var below = lowest + (mapNarrow() ? 7 : 11);
         item.el.style.left = center[0] + '%';
-        item.el.style.top = (below > 95 ? highest - 9 : below) + '%';
+        item.el.style.top = (below > 92 ? highest - 8 : below) + '%';
       });
     }
     placeMapStars();
@@ -1858,6 +1917,11 @@
       var total = pts[pts.length - 1].d;
       return Math.max(0, Math.min(total + 30, pts[i].d + dockSide * 30));
     }
+    function syncMapNav() {
+      if (!mapPrev || !mapNext || !pts.length) return;
+      mapPrev.disabled = goal <= 0;
+      mapNext.disabled = goal >= pts.length - 1;
+    }
     function goTo(index) {
       goal = Math.max(0, Math.min(pts.length - 1, index));
       if (Math.abs(pts[goal].d - cur) > 30) dockSide = cur > pts[goal].d ? 1 : -1;
@@ -1865,10 +1929,24 @@
       if (!reduceMotion) showMoons(null);
       var star = pts[goal].star;
       if (star) showLog(star);
+      syncMapNav();
       if (reduceMotion) { cur = goalD; drawShip(false); setNear(star); showMoons(star); }
       else start();
     }
     function flyTo(star) { goTo(star.idx); }
+    var mapPrev = document.getElementById('map-prev');
+    var mapNext = document.getElementById('map-next');
+    if (mapPrev) mapPrev.addEventListener('click', function (e) {
+      e.stopPropagation();
+      goTo(goal - 1);
+      revealLog();
+    });
+    if (mapNext) mapNext.addEventListener('click', function (e) {
+      e.stopPropagation();
+      goTo(goal + 1);
+      revealLog();
+    });
+    syncMapNav();
     // After a click on the map, bring the mission log into view if it's below the fold.
     // On phones, leave the page still — forced scroll feels jumpy while you're flying.
     function revealLog() {
@@ -1919,7 +1997,7 @@
     // A real tap on empty space flies to the nearest planet. Finger-scrolls must not steer the ship.
     var mapTap = null;
     map.addEventListener('pointerdown', function (e) {
-      if (e.target.closest('.map-star')) return;
+      if (e.target.closest('.map-star, .map-nav')) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       mapTap = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
     });
@@ -1948,6 +2026,7 @@
       drawLines();
       cur = goalD = dockAt(goal);
       drawShip(false);
+      syncMapNav();
     });
 
     /* ---------- Switching views ---------- */
@@ -1964,6 +2043,7 @@
         placeMapStars();
         drawLines();
         placeShipStart();
+        syncMapNav();
         if (!onLoad) map.focus({ preventScroll: true });
         if (location.hash) try { history.replaceState(null, '', location.pathname + location.search); } catch (err) { /* some previews can't change the address */ }
       } else {
