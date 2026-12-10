@@ -770,16 +770,26 @@
     button.play-btn, a.play-btn {
       all: unset; cursor: pointer;
       display: inline-block;
-      padding: 0.4rem 0.65rem;
+      padding: 0.55rem 0.9rem;
       font: 400 0.55rem/1.6 var(--px);
-      color: #fff;
+      color: #fff7f0;
       text-decoration: none;
-      border: 2px solid #ff9ad8;
-      background: #4a1f2a;
-      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: 3px solid #fff;
+      background: linear-gradient(#e23b3b, #9e1212);
+      box-shadow: 4px 4px 0 #3a0a0a, inset 0 1px 0 rgba(255, 220, 180, 0.35);
     }
     button.play-btn:hover, button.play-btn:focus-visible,
-    a.play-btn:hover, a.play-btn:focus-visible { background: #7a2f4a; color: #ffe066; }
+    a.play-btn:hover, a.play-btn:focus-visible {
+      background: linear-gradient(#ff5555, #c41818);
+      color: #ffe066;
+      box-shadow: 5px 5px 0 #3a0a0a, inset 0 1px 0 rgba(255, 220, 180, 0.45);
+    }
+    button.play-btn:active, a.play-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 #3a0a0a, inset 0 1px 0 rgba(255, 220, 180, 0.25);
+    }
     .game {
       width: min-content;
       padding: 0;
