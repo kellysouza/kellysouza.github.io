@@ -1063,10 +1063,10 @@
         </li>
 
         <li class="galaxy-head before" data-galaxy="before">
-          <h2><span class="pxstar" aria-hidden="true"></span> Before code galaxy <span class="pxstar" aria-hidden="true"></span></h2>
+          <h2><span class="pxstar" aria-hidden="true"></span> Home galaxy <span class="pxstar" aria-hidden="true"></span></h2>
         </li>
 
-        <li class="era loose" data-era="Before code galaxy" data-route="reverse">
+        <li class="era loose" data-era="Home galaxy" data-route="reverse">
           <div class="era-body">
             <div class="side work">
               <div class="entry">
@@ -1357,7 +1357,7 @@
 
     // Where each era's constellation sits (percent of the map), oldest at bottom left, newest at top right.
     var eraSpots = {
-      'Before code galaxy': [17, 64],
+      'Home galaxy': [17, 64],
       'Mission 1 · Ada Developers Academy': [51, 40],
       'Mission 2 · Salesforce and Tableau': [68, 70],
       'Mission 3 · Now': [86, 28]
@@ -1401,7 +1401,7 @@
       });
     }
     var galaxies = [
-      { cls: 'before', name: 'Before code galaxy', box: [17, 63, 27, 60], label: [17, 29], seed: 7,
+      { cls: 'before', name: 'Home galaxy', box: [17, 63, 27, 60], label: [17, 29], seed: 7,
         palette: ['rgba(150,60,110,0.24)', 'rgba(205,90,140,0.4)', 'rgba(245,140,160,0.6)', 'rgba(255,200,190,0.85)', '#fff4e6'],
         inner: ['rgba(220,120,110,0.26)', 'rgba(250,165,120,0.45)', 'rgba(255,205,150,0.65)', 'rgba(255,235,200,0.9)', '#fffaf0'] },
       { cls: 'code', name: 'Code galaxy', box: [70, 50, 58, 94], label: [70, 6], seed: 3,
@@ -1437,14 +1437,14 @@
       cb.innerHTML = '<span class="comet"></span><span class="name">' + qTitle + '</span>';
       var qStar = {
         title: qTitle, sub: ql.querySelector('small').textContent, html: q.querySelector('.pop').innerHTML,
-        era: 'Before code galaxy', loose: true, quest: true, kind: 'comet', px: 35, py: 48, moons: [], el: cb
+        era: 'Home galaxy', loose: true, quest: true, kind: 'comet', px: 35, py: 48, moons: [], el: cb
       };
       cb.style.left = qStar.px + '%'; cb.style.top = qStar.py + '%';
       cb.addEventListener('click', function (e) { e.stopPropagation(); flyTo(qStar); });
       map.appendChild(cb);
       questStars.push(qStar);
     });
-    // Loose planets (no constellation) in the Before code galaxy, newest first like the timeline.
+    // Loose planets (no constellation) in the Home galaxy, newest first like the timeline.
     var loosePattern = [[7, -15], [-4, -6], [6, 4], [-5, 13]];
     // Star patterns around a constellation's center, in percent offsets.
     var pattern = [[0, -15], [11, -4], [7, 12], [-7, 12], [-11, -4]];
@@ -1614,7 +1614,7 @@
     }
     var logPlanet = null;
     // Breadcrumb trail at the top of the log: galaxy > mission > planet, each one clickable
-    function galaxyOf(star) { return star.loose ? 'Before code galaxy' : 'Code galaxy'; }
+    function galaxyOf(star) { return star.loose ? 'Home galaxy' : 'Code galaxy'; }
     function crumbs(star, inMoon) {
       var sep = '<span class="crumb-sep" aria-hidden="true">&gt;</span>';
       var parts = ['<button type="button" class="crumb" data-go-galaxy="' + galaxyOf(star) + '">' + galaxyOf(star) + '</button>'];
