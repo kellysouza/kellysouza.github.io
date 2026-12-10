@@ -38,6 +38,54 @@
     .btn { font-family: "Press Start 2P", monospace; font-size: 0.75rem; color: #0b1845; background: var(--ring); border: 3px solid #fff; padding: 0.8rem 1.2rem; cursor: pointer; box-shadow: 4px 4px 0 #0b1845; }
     .btn:hover { background: #fff; }
     .small { font-size: 0.85rem; color: var(--muted); }
+    .leave {
+      display: none; font-family: "Press Start 2P", monospace; font-size: 0.45rem;
+      color: var(--muted); background: transparent; border: 2px solid #7a8ab8;
+      padding: 0.45rem 0.6rem; cursor: pointer;
+    }
+    .rotate-tip {
+      display: none; position: fixed; inset: 0; z-index: 20;
+      align-items: center; justify-content: center; text-align: center;
+      padding: 1.5rem; background: rgba(2, 4, 13, 0.92);
+      font-family: "Press Start 2P", monospace; font-size: 0.7rem; line-height: 1.8; color: var(--ring);
+    }
+
+    /* Phone / tablet: expand into a full-viewport landscape play shell */
+    body.play-fs {
+      padding: 0; height: 100dvh; max-height: 100dvh; overflow: hidden;
+      overscroll-behavior: none; touch-action: none;
+    }
+    body.play-fs .back, body.play-fs h1, body.play-fs .tag, body.play-fs > .small { display: none; }
+    body.play-fs .leave { display: inline-block; }
+    body.play-fs .hud {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 5;
+      width: 100%; max-width: none; gap: 0.55rem 0.9rem;
+      padding: 0.45rem 0.7rem; font-size: 0.48rem;
+      background: rgba(2, 4, 13, 0.82); justify-content: flex-start;
+    }
+    body.play-fs .hud .leave { margin-left: auto; }
+    body.play-fs .stage {
+      position: fixed; left: 0; right: 0; bottom: 0; top: 1.7rem;
+      width: 100%; max-width: none; border: 0; box-shadow: none;
+      display: flex; align-items: center; justify-content: center;
+    }
+    body.play-fs canvas {
+      width: 100%; height: 100%;
+      object-fit: contain; background: #02040d;
+    }
+    body.play-fs .overlay { padding: 1rem; }
+    body.play-fs .overlay ul { font-size: 0.9rem; }
+    body.play-fs.need-rotate .rotate-tip { display: flex; }
+    body.play-fs.need-rotate .stage, body.play-fs.need-rotate .hud { visibility: hidden; }
+
+    @media (max-width: 720px) {
+      body { padding: 1rem 0.75rem 1.5rem; }
+      .hud { font-size: 0.48rem; gap: 0.45rem 0.7rem; }
+      .tag { font-size: 0.9rem; }
+      .overlay { padding: 1rem; overflow: auto; }
+      .overlay ul { font-size: 0.9rem; }
+      .btn { font-size: 0.65rem; padding: 0.7rem 1rem; }
+    }
   </style>
 </head>
 <body>
@@ -51,9 +99,10 @@
     <span>Lives: <b id="lives">3</b></span>
     <span>Time: <b id="time">90</b></span>
     <span>Best: <b id="best">0</b></span>
+    <button class="leave" type="button" id="leave">Exit</button>
   </div>
   <div class="stage">
-    <canvas id="game" width="320" height="200" tabindex="0" aria-label="Game area. Use arrow keys or WASD to move the raccoon."></canvas>
+    <canvas id="game" width="320" height="200" tabindex="0" aria-label="Game area. Use arrow keys or WASD to move the raccoon. On a phone, drag with your thumb."></canvas>
     <div class="overlay" id="start">
       <h2>Trash Panda<br>Galaxy Heist</h2>
       <ul>
@@ -61,7 +110,7 @@
         <li>Bring it home to your <b>getaway UFO</b> at the bottom to stash it. The more you carry, the more it's worth.</li>
         <li>Stay out of the <b>searchlight</b>. Hide behind an asteroid, or duck into your UFO. Get caught and you drop everything you're holding.</li>
       </ul>
-      <p class="small">Arrow keys or WASD to move. On a phone, touch and drag. P to pause.</p>
+      <p class="small">Arrow keys or WASD to move. On a phone, the game opens full-screen landscape — drag with your thumb. P to pause.</p>
       <button class="btn" type="button" id="play">Start the heist</button>
     </div>
     <div class="overlay" id="end" hidden>
@@ -70,6 +119,7 @@
       <button class="btn" type="button" id="again">Heist again</button>
     </div>
   </div>
+  <div class="rotate-tip" id="rotate-tip" role="status">Rotate your phone<br>for the heist</div>
   <p class="small" style="margin-top:1rem">An original mini game made for fun. I had a pet raccoon as a teenager. The raccoon is real-ish; they really do like shiny things!</p>
 
   <script>
@@ -293,16 +343,20 @@
       light.width = 0.2 + Math.min(0.12, score * 0.004);
 
       // Movement: floaty, like a raccoon in zero-g
-      var ax = 0, ay = 0, acc = 260;
+      var ax = 0, ay = 0, acc = mobileShell ? 320 : 260;
       if (keys.ArrowLeft || keys.a) ax -= 1;
       if (keys.ArrowRight || keys.d) ax += 1;
       if (keys.ArrowUp || keys.w) ay -= 1;
       if (keys.ArrowDown || keys.s) ay += 1;
-      if (touch) { var tx = touch.x - P.x, ty = touch.y - P.y, tl = Math.hypot(tx, ty); if (tl > 3) { ax = tx / tl; ay = ty / tl; } }
+      // Thumb stick: drag relative to where you put your finger down (finger doesn't cover the raccoon)
+      if (touch) {
+        var tl = Math.hypot(touch.dx, touch.dy);
+        if (tl > 10) { ax = touch.dx / tl; ay = touch.dy / tl; }
+      }
       var heavy = 1 - Math.min(0.45, carry.length * 0.07);  // greedy paws are slower paws
       P.vx += ax * acc * heavy * dt; P.vy += ay * acc * heavy * dt;
       P.vx *= Math.pow(0.08, dt); P.vy *= Math.pow(0.08, dt);
-      var max = 95 * heavy, sp = Math.hypot(P.vx, P.vy);
+      var max = (mobileShell ? 110 : 95) * heavy, sp = Math.hypot(P.vx, P.vy);
       if (sp > max) { P.vx *= max / sp; P.vy *= max / sp; }
       P.x = Math.max(8, Math.min(W - 8, P.x + P.vx * dt));
       P.y = Math.max(34, Math.min(H - 8, P.y + P.vy * dt));
@@ -397,6 +451,16 @@
         g.restore();
       }
 
+      // Virtual thumb-stick ghost while dragging
+      if (touch && (state === 'play' || state === 'paused')) {
+        g.globalAlpha = 0.28;
+        g.strokeStyle = '#93ecd8'; g.lineWidth = 1.5;
+        g.beginPath(); g.arc(touch.ox, touch.oy, 14, 0, Math.PI * 2); g.stroke();
+        g.beginPath(); g.arc(touch.ox + touch.dx, touch.oy + touch.dy, 6, 0, Math.PI * 2);
+        g.fillStyle = '#93ecd8'; g.fill();
+        g.globalAlpha = 1;
+      }
+
       g.font = '8px "Press Start 2P", monospace'; g.textAlign = 'center';
       msgs.forEach(function (m, i) {
         g.globalAlpha = Math.min(1, m.t * 2); g.fillStyle = '#02040d';
@@ -412,7 +476,44 @@
       update(dt); draw(now);
       if (state === 'play') requestAnimationFrame(frame);
     }
+    var mobileShell = window.matchMedia('(pointer: coarse)').matches || Math.min(window.innerWidth, window.innerHeight) < 700;
+    function wantsShell() { return mobileShell; }
+    function updateRotateHint() {
+      if (!document.body.classList.contains('play-fs')) {
+        document.body.classList.remove('need-rotate');
+        return;
+      }
+      var portrait = window.matchMedia('(orientation: portrait)').matches;
+      document.body.classList.toggle('need-rotate', portrait);
+    }
+    function enterShell() {
+      if (!wantsShell()) return;
+      document.body.classList.add('play-fs');
+      updateRotateHint();
+      var root = document.documentElement;
+      var req = root.requestFullscreen || root.webkitRequestFullscreen;
+      if (req) {
+        try { var p = req.call(root); if (p && p.catch) p.catch(function () { /* fullscreen blocked: shell still helps */ }); }
+        catch (err) { /* older webviews */ }
+      }
+      if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock('landscape').catch(function () { /* iOS often denies; tip still shows */ });
+      }
+    }
+    function leaveShell() {
+      document.body.classList.remove('play-fs', 'need-rotate');
+      touch = null;
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(function () { /* ignore */ });
+      }
+      if (screen.orientation && screen.orientation.unlock) {
+        try { screen.orientation.unlock(); } catch (err) { /* ignore */ }
+      }
+      if (state === 'play') pause();
+    }
+
     function begin() {
+      enterShell();
       reset(); state = 'play';
       $('start').hidden = true; $('end').hidden = true;
       cv.focus({ preventScroll: true });
@@ -420,6 +521,7 @@
     }
     function finish() {
       state = 'over';
+      touch = null;
       var newBest = score > best;
       if (newBest) { best = score; try { localStorage.setItem('heistBest', best); } catch (e) {} $('best').textContent = best; }
       $('end-title').textContent = lives <= 0 ? 'Busted!' : 'Time\'s up!';
@@ -434,8 +536,17 @@
 
     $('play').addEventListener('click', begin);
     $('again').addEventListener('click', begin);
+    $('leave').addEventListener('click', function () {
+      leaveShell();
+      state = 'menu';
+      $('start').hidden = false; $('end').hidden = true;
+      reset(); draw(0);
+    });
     window.addEventListener('keydown', function (e) {
       var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if (k === 'Escape' && document.body.classList.contains('play-fs') && state !== 'play') {
+        leaveShell(); return;
+      }
       if (k === 'p' || k === 'Escape') { pause(); return; }
       if (/^Arrow/.test(k) || 'wasd'.indexOf(k) !== -1 && k.length === 1) {
         keys[k] = true; if (state === 'play') e.preventDefault();
@@ -445,10 +556,37 @@
     window.addEventListener('keyup', function (e) { keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = false; });
     window.addEventListener('blur', function () { keys = {}; if (state === 'play') pause(); });
     document.addEventListener('visibilitychange', function () { if (document.hidden && state === 'play') pause(); });
-    function pt(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
-    cv.addEventListener('pointerdown', function (e) { touch = pt(e); cv.setPointerCapture(e.pointerId); });
-    cv.addEventListener('pointermove', function (e) { if (touch) touch = pt(e); });
-    ['pointerup', 'pointercancel'].forEach(function (ev) { cv.addEventListener(ev, function () { touch = null; }); });
+    window.addEventListener('orientationchange', updateRotateHint);
+    window.addEventListener('resize', updateRotateHint);
+    document.addEventListener('fullscreenchange', function () {
+      if (!document.fullscreenElement && document.body.classList.contains('play-fs') && state === 'menu') {
+        document.body.classList.remove('play-fs', 'need-rotate');
+      }
+    });
+
+    function pt(e) {
+      var r = cv.getBoundingClientRect();
+      return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H };
+    }
+    cv.addEventListener('pointerdown', function (e) {
+      if (state !== 'play' && state !== 'paused') return;
+      var p = pt(e);
+      touch = { ox: p.x, oy: p.y, dx: 0, dy: 0 };
+      cv.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    cv.addEventListener('pointermove', function (e) {
+      if (!touch) return;
+      var p = pt(e);
+      touch.dx = p.x - touch.ox;
+      touch.dy = p.y - touch.oy;
+      // Soft clamp so a small thumb flick still steers hard
+      var lim = 36, len = Math.hypot(touch.dx, touch.dy);
+      if (len > lim) { touch.dx *= lim / len; touch.dy *= lim / len; }
+    });
+    ['pointerup', 'pointercancel'].forEach(function (ev) {
+      cv.addEventListener(ev, function () { touch = null; });
+    });
 
     // Draw a calm first frame behind the start screen
     reset(); draw(0);
