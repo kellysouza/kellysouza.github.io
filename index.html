@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kelly Souza</title>
+  <meta name="description" content="Kelly Souza: RevOps engineer at DoorDash and graduate student at the University of Hawaiʻi at Mānoa. A timeline of work and projects, newest first.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --sky-top: #2a4f9e;
+      --sky-mid: #142a66;
+      --space: #050b1f;
+      --text: #f4f7ff;
+      --muted: #b4c2e8;
+      --line: #ffffff;
+      --glow: #7fb2ff;
+      --chip: #0e1f4d;
+      --pop: rgba(8, 18, 48, 0.97);
+      --rock: #f0a35e;
+      --rock-dark: #a8582a;
+      --gas: #8fd3ff;
+      --gas-dark: #3f7fc4;
+      --ring: #ffd36e;
+      --gutter: 4rem;
+      --line-x: 50%;
+      --max: 64rem;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; background: var(--space); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      /* Lighter at the top (now), darker at the bottom (the past) */
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 35%, var(--space) 100%);
+      overflow-x: hidden;
+    }
+    a { color: #a9ccff; text-underline-offset: 0.18em; }
+    a:focus-visible, button:focus-visible, .map:focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; border-radius: 3px; }
+
+    /* ---------- Sky: twinkling stars and the odd shooting star ---------- */
+    .sky { position: fixed; inset: 0; pointer-events: none; z-index: -1; overflow: hidden; }
+    .star {
+      position: absolute;
+      width: 2px; height: 2px;
+      border-radius: 50%;
+      background: #fff;
+      animation: twinkle var(--t, 4s) ease-in-out infinite;
+      animation-delay: var(--d, 0s);
+    }
+    .star.big { width: 3px; height: 3px; box-shadow: 0 0 6px #fff; }
+    @keyframes twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+    .shooting {
+      position: absolute;
+      width: 120px; height: 2px;
+      background: linear-gradient(90deg, rgba(255,255,255,0), #fff);
+      border-radius: 2px;
+      transform: rotate(var(--angle, 20deg));
+      animation: shoot 1.1s ease-out forwards;
+    }
+    @keyframes shoot {
+      from { opacity: 0; translate: 0 0; }
+      15% { opacity: 1; }
+      to { opacity: 0; translate: var(--dx, 420px) var(--dy, 160px); }
+    }
+
+    main { max-width: var(--max); margin: 0 auto; padding: 4rem 1.25rem 5rem; }
+
+    header { max-width: 40rem; margin: 0 auto 2.5rem; text-align: center; }
+    h1 {
+      font-size: clamp(2.5rem, 8vw, 3.75rem);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin: 0 0 0.85rem;
+    }
+    .intro { font-size: 1.15rem; margin: 0; color: var(--muted); }
+    .todo { color: #ffe08a; border: 1px dashed #ffe08a; padding: 0 0.3em; }
+
+    /* View switch: Timeline / Star map */
+    .views {
+      display: inline-flex;
+      margin-top: 1.75rem;
+      border: 1px solid rgba(255,255,255,0.5);
+      border-radius: 999px;
+      padding: 3px;
+      background: rgba(5, 11, 31, 0.5);
+    }
+    .views button {
+      all: unset;
+      cursor: pointer;
+      padding: 0.35rem 1rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+    .views button[aria-pressed="true"] { background: var(--line); color: var(--space); }
+    .views button:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+
+    /* ---------- Planets ---------- */
+    .planet {
+      flex: none;
+      position: relative;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      z-index: 1;
+      filter: saturate(0.35) brightness(0.7);
+      transition: filter 0.3s, box-shadow 0.3s, transform 0.3s;
+    }
+    .planet.rocky {
+      background:
+        radial-gradient(circle at 65% 60%, var(--rock-dark) 0 2px, transparent 2.5px),
+        radial-gradient(circle at 35% 70%, var(--rock-dark) 0 1.5px, transparent 2px),
+        radial-gradient(circle at 32% 30%, #ffd2a8, var(--rock) 45%, var(--rock-dark) 100%);
+    }
+    .planet.ringed {
+      background: radial-gradient(circle at 32% 30%, #e3f5ff, var(--gas) 45%, var(--gas-dark) 100%);
+    }
+    .planet.ringed::after {
+      content: "";
+      position: absolute;
+      left: -6px; right: -6px;
+      top: 50%;
+      height: 7px;
+      margin-top: -3.5px;
+      border: 2px solid var(--ring);
+      border-radius: 50%;
+      transform: rotate(-20deg);
+      border-bottom-color: transparent;
+    }
+    .planet.lit { filter: none; box-shadow: 0 0 12px rgba(255, 220, 160, 0.55); }
+    .planet.ringed.lit { box-shadow: 0 0 12px rgba(143, 211, 255, 0.7); }
+
+    /* ---------- Timeline view ---------- */
+    .columns {
+      display: grid;
+      grid-template-columns: 1fr var(--gutter) 1fr;
+      align-items: center;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      margin-bottom: 1.25rem;
+    }
+    .columns > div { display: flex; align-items: center; gap: 0.6rem; }
+    .columns .left { justify-content: flex-end; }
+    .columns .right { grid-column: 3; }
+    .columns .planet { filter: none; }
+
+    .timeline-box { position: relative; }
+    .timeline { list-style: none; margin: 0; padding: 0; position: relative; }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0;
+      left: var(--line-x);
+      width: 2px;
+      transform: translateX(-1px);
+      background: var(--line);
+      box-shadow: 0 0 8px rgba(127, 178, 255, 0.6);
+    }
+
+    .rocket {
+      position: absolute;
+      left: var(--line-x);
+      top: 0;
+      width: 26px; height: 44px;
+      margin: -22px 0 0 -13px;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .rocket .flame { transform-origin: 13px 34px; animation: flicker 0.15s infinite alternate; }
+    @keyframes flicker { from { transform: scaleY(0.8); } to { transform: scaleY(1.15); } }
+
+    .era { position: relative; padding-bottom: 2.75rem; }
+    .era:last-child { padding-bottom: 0.5rem; }
+    .era-head { position: relative; text-align: center; margin-bottom: 1.25rem; }
+    .era-head h3 {
+      display: inline-block;
+      margin: 0;
+      padding: 0.25rem 1rem;
+      font-size: 1.1rem;
+      line-height: 1.3;
+      background: var(--chip);
+      border: 2px solid var(--line);
+      border-radius: 999px;
+      position: relative;
+    }
+    .era-head h3 .mission { font-weight: 400; color: var(--muted); font-size: 0.85rem; margin-right: 0.35rem; }
+    .era-head .years {
+      display: block;
+      width: max-content;
+      margin: 0.35rem auto 0;
+      padding: 0 0.6rem;
+      font: 0.8rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--muted);
+      background: var(--chip);
+      border-radius: 999px;
+      position: relative;
+    }
+
+    .era-body { display: grid; grid-template-columns: 1fr var(--gutter) 1fr; }
+    .side { display: flex; flex-direction: column; gap: 0.9rem; }
+    .side.work { grid-column: 1; }
+    .side.projects { grid-column: 3; }
+
+    .entry { position: relative; display: flex; align-items: center; justify-content: flex-end; }
+    .work .entry { flex-direction: row; }
+    .projects .entry { flex-direction: row-reverse; }
+
+    .label {
+      all: unset;
+      cursor: pointer;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--text);
+      max-width: 85%;
+    }
+    .work .label { text-align: right; }
+    .label small { display: block; font-weight: 400; font-size: 0.8rem; color: var(--muted); }
+    .entry:hover .label, .entry:focus-within .label, .entry.open .label {
+      color: #ffffff;
+      text-shadow: 0 0 10px rgba(127, 178, 255, 0.85);
+    }
+    .entry:hover .planet, .entry:focus-within .planet, .entry.open .planet { filter: none; transform: scale(1.25); }
+
+    .connector {
+      flex: 0 0 2.5rem;
+      height: 0;
+      border-top: 1px dashed rgba(255, 255, 255, 0.55);
+      margin: 0 0.5rem;
+    }
+    .work .planet { margin-right: calc(var(--gutter) / -2 - 9px); }
+    .projects .planet { margin-left: calc(var(--gutter) / -2 - 9px); }
+
+    /* The pop-up floats over the page, so the label and everything around it stay put */
+    .pop {
+      position: absolute;
+      top: calc(100% + 0.5rem);
+      z-index: 10;
+      width: min(24rem, 100%);
+      padding: 0.9rem 1rem;
+      background: var(--pop);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      font-size: 0.95rem;
+      visibility: hidden;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+    }
+    /* An invisible bridge so the mouse can move from the label into the pop-up */
+    .pop::before { content: ""; position: absolute; left: 0; right: 0; top: -0.6rem; height: 0.6rem; }
+    .work .pop { right: 0; }
+    .projects .pop { left: 0; }
+    .entry:hover .pop, .entry:focus-within .pop, .entry.open .pop { visibility: visible; opacity: 1; transform: none; }
+    .pop .meta { font-size: 0.82rem; color: var(--muted); margin: 0 0 0.4rem; }
+    .pop p { margin: 0; }
+    .pop .links { margin-top: 0.55rem; display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; font-weight: 600; }
+
+    /* ---------- Star map view ---------- */
+    .map-wrap[hidden], .timeline-wrap[hidden] { display: none; }
+    .map-help { text-align: center; color: var(--muted); font-size: 0.9rem; margin: 0 0 0.75rem; }
+    .map {
+      position: relative;
+      height: min(72vh, 640px);
+      min-height: 440px;
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 16px;
+      background: radial-gradient(ellipse at 70% 20%, rgba(80,120,255,0.25), transparent 60%), rgba(5, 11, 31, 0.55);
+      overflow: hidden;
+      touch-action: none;
+      cursor: crosshair;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .map #map-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .map .path { stroke: rgba(255,255,255,0.25); stroke-width: 1.5; stroke-dasharray: 2 7; fill: none; }
+    .map .const { stroke: rgba(170, 200, 255, 0.55); stroke-width: 1; fill: none; }
+    .map-star {
+      all: unset;
+      position: absolute;
+      width: 30px; height: 30px;
+      margin: -15px 0 0 -15px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      border-radius: 50%;
+    }
+    .map-star .planet { filter: none; }
+    .map-star.near .planet, .map-star:hover .planet, .map-star:focus-visible .planet { transform: scale(1.4); box-shadow: 0 0 16px #fff; }
+    .map-star .name {
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      font-size: 0.8rem;
+      color: #fff;
+      pointer-events: none;
+      padding: 0.1rem 0.45rem;
+      border-radius: 6px;
+      background: rgba(5, 11, 31, 0.85);
+      opacity: 0;
+      transition: opacity 0.15s;
+      z-index: 4;
+    }
+    .map-star.edge-right .name { left: auto; right: 0; transform: none; }
+    .map-star.edge-left .name { left: 0; transform: none; }
+    .map-star.near .name, .map-star:hover .name, .map-star:focus-visible .name { opacity: 1; }
+    .map-star.near, .map-star:hover, .map-star:focus-visible { z-index: 4; }
+    .era-name {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font: 0.72rem/1.3 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(200, 215, 255, 0.75);
+      text-align: center;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .ship {
+      position: absolute;
+      left: 0; top: 0;
+      width: 26px; height: 44px;
+      margin: -22px 0 0 -13px;
+      pointer-events: none;
+      z-index: 6;
+    }
+    .ship .flame { opacity: 0; transform-origin: 13px 34px; }
+    .ship.thrust .flame { opacity: 1; animation: flicker 0.12s infinite alternate; }
+    .log {
+      margin-top: 0.85rem;
+      min-height: 7rem;
+      padding: 0.9rem 1.1rem;
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 12px;
+      background: var(--pop);
+    }
+    .log h3 { margin: 0; font-size: 1.05rem; }
+    .log .kicker { font: 0.75rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; margin: 0 0 0.2rem; }
+    .log .sub { color: var(--muted); font-size: 0.85rem; margin: 0 0 0.4rem; }
+    .log p { margin: 0; }
+    .log .meta { font-size: 0.82rem; color: var(--muted); margin: 0 0 0.4rem; }
+    .log .links { margin-top: 0.55rem; display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; font-weight: 600; }
+
+    footer {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .star, .rocket .flame, .ship.thrust .flame { animation: none; }
+      .pop, .planet { transition: none; }
+    }
+
+    /* Phones: the line moves to the left and every label sits to its right */
+    @media (max-width: 720px) {
+      :root { --gutter: 2.25rem; --line-x: 0.6rem; }
+      .columns { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; justify-content: flex-start; margin-left: 0; }
+      .columns .left { justify-content: flex-start; }
+      .timeline { padding-left: var(--gutter); }
+      .timeline::before { transform: none; }
+      .rocket { margin-left: -12px; }
+      .era-head { text-align: left; margin-left: calc(-1 * var(--gutter) - 0.25rem); }
+      .era-head .years { margin: 0.35rem 0 0 1.25rem; }
+      .era-body { display: flex; flex-direction: column; gap: 0.9rem; }
+      .work .entry { flex-direction: row-reverse; }
+      .work .label { text-align: left; }
+      .work .planet, .projects .planet { margin-left: calc(-1 * var(--gutter) + 0.6rem - 9px); margin-right: 0; }
+      .connector { flex: 0 0 0.75rem; margin: 0 0.5rem 0 0.25rem; }
+      .label { max-width: none; flex: 1; }
+      .work .pop, .projects .pop { left: 0; right: auto; width: 100%; }
+    }
+
+    /* ================= 8-bit arcade skin ================= */
+    :root { --px: "Press Start 2P", ui-monospace, monospace; }
+    body {
+      background: linear-gradient(180deg,
+        #2a4f9e 0 6%, #234590 6% 12%, #1d3a80 12% 20%, #183170 20% 30%,
+        #132862 30% 42%, #0f2054 42% 55%, #0b1845 55% 70%, #081236 70% 85%, #050b1f 85% 100%);
+    }
+    h1, .views button, .era-head h3, .era-head .years, .columns, .label,
+    .map-help, .map-star .name, .era-name, .log .kicker, .log h3 {
+      font-family: var(--px);
+      font-weight: 400;
+      letter-spacing: 0;
+      -webkit-font-smoothing: none;
+    }
+    h1 { font-size: clamp(1.5rem, 6vw, 2.5rem); line-height: 1.35; text-shadow: 4px 4px 0 #0b1845; }
+    .intro { font-size: 1.05rem; }
+
+    .star, .star.big { border-radius: 0; box-shadow: none; animation-timing-function: steps(1, end); }
+    .star { width: 3px; height: 3px; }
+    .star.big { width: 6px; height: 6px; background: transparent;
+      box-shadow: 2px 0 #fff, 2px 2px #fff, 2px 4px #fff, 0 2px #fff, 4px 2px #fff; }
+    @keyframes twinkle { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+    /* Colorful four-point sparkles */
+    .star.sparkle { width: 3px; height: 3px; background: var(--c);
+      box-shadow: 0 -3px var(--c), 0 3px var(--c), -3px 0 var(--c), 3px 0 var(--c); }
+    .star.sparkle.lg { box-shadow: 0 -3px var(--c), 0 3px var(--c), -3px 0 var(--c), 3px 0 var(--c),
+      0 -6px var(--c), 0 6px var(--c), -6px 0 var(--c), 6px 0 var(--c); }
+    .shooting {
+      height: 3px; border-radius: 0;
+      background: linear-gradient(90deg, transparent 0 20%, #3f5da8 20% 40%, #8fa9e6 40% 60%, #d6e2ff 60% 80%, #fff 80%);
+      animation: shoot 1s steps(12, end) forwards;
+    }
+
+    .views { border-radius: 0; border: 3px solid #fff; padding: 3px; }
+    .views button { border-radius: 0; font-size: 0.65rem; padding: 0.55rem 0.9rem; }
+
+    .planet, .planet.rocky, .planet.ringed {
+      width: 38px; height: 25px;
+      border-radius: 0;
+      background-color: transparent;
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: contain;
+      image-rendering: pixelated;
+      box-shadow: none;
+    }
+    .planet.rocky { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2013%2013%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%224%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffbf7a%22/%3E%3Crect%20x%3D%225%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffbf7a%22/%3E%3Crect%20x%3D%226%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffbf7a%22/%3E%3Crect%20x%3D%227%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f08a3c%22/%3E%3Crect%20x%3D%228%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f08a3c%22/%3E%3Crect%20x%3D%222%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffbf7a%22/%3E%3Crect%20x%3D%223%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffe3c2%22/%3E%3Crect%20x%3D%224%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffe3c2%22/%3E%3Crect%20x%3D%225%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffe3c2%22/%3E%3Crect%20x%3D%226%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffbf7a%22/%3E%3Crect%20x%3D%227%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffbf7a%22/%3E%3Crect%20x%3D%228%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffbf7a%22/%3E%3Crect%20x%3D%229%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffbf7a%22/%3E%3Crect%20x%3D%2210%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f08a3c%22/%3E%3Crect%20x%3D%221%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffbf7a%22/%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffe3c2%22/%3E%3Crect%20x%3D%223%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffe3c2%22/%3E%3Crect%20x%3D%224%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffe3c2%22/%3E%3Crect%20x%3D%225%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffbf7a%22/%3E%3Crect%20x%3D%226%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffbf7a%22/%3E%3Crect%20x%3D%227%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffbf7a%22/%3E%3Crect%20x%3D%228%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffbf7a%22/%3E%3Crect%20x%3D%229%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffbf7a%22/%3E%3Crect%20x%3D%2210%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f08a3c%22/%3E%3Crect%20x%3D%2211%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c25a24%22/%3E%3Crect%20x%3D%221%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffd2a8%22/%3E%3Crect%20x%3D%222%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffd2a8%22/%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffd2a8%22/%3E%3Crect%20x%3D%224%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f5a65e%22/%3E%3Crect%20x%3D%225%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f5a65e%22/%3E%3Crect%20x%3D%226%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f5a65e%22/%3E%3Crect%20x%3D%227%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f5a65e%22/%3E%3Crect%20x%3D%228%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f5a65e%22/%3E%3Crect%20x%3D%229%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23d9702e%22/%3E%3Crect%20x%3D%2210%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23d9702e%22/%3E%3Crect%20x%3D%2211%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23d9702e%22/%3E%3Crect%20x%3D%220%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f5a65e%22/%3E%3Crect%20x%3D%221%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffd2a8%22/%3E%3Crect%20x%3D%222%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f5a65e%22/%3E%3Crect%20x%3D%223%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f5a65e%22/%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f5a65e%22/%3E%3Crect%20x%3D%225%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f5a65e%22/%3E%3Crect%20x%3D%226%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f5a65e%22/%3E%3Crect%20x%3D%227%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23d9702e%22/%3E%3Crect%20x%3D%228%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23d9702e%22/%3E%3Crect%20x%3D%229%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23d9702e%22/%3E%3Crect%20x%3D%2210%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23d9702e%22/%3E%3Crect%20x%3D%2211%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23d9702e%22/%3E%3Crect%20x%3D%2212%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23a84a1c%22/%3E%3Crect%20x%3D%220%22%20y%3D%225%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffbf7a%22/%3E%3Crect%20x%3D%221%22%20y%3D%225%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffbf7a%22/%3E%3Crect%20x%3D%222%22%20y%3D%225%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffbf7a%22/%3E%3Crect%20x%3D%223%22%20y%3D%225%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffbf7a%22/%3E%3Crect%20x%3D%224%22%20y%3D%225%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffbf7a%22/%3E%3Crect%20x%3D%225%22%20y%3D%225%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffbf7a%22/%3E%3Crect%20x%3D%226%22%20y%3D%225%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f08a3c%22/%3E%3Crect%20x%3D%227%22%20y%3D%225%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f08a3c%22/%3E%3Crect%20x%3D%228%22%20y%3D%225%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f08a3c%22/%3E%3Crect%20x%3D%229%22%20y%3D%225%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f08a3c%22/%3E%3Crect%20x%3D%2210%22%20y%3D%225%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f08a3c%22/%3E%3Crect%20x%3D%2211%22%20y%3D%225%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c25a24%22/%3E%3Crect%20x%3D%2212%22%20y%3D%225%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c25a24%22/%3E%3Crect%20x%3D%220%22%20y%3D%226%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f08a3c%22/%3E%3Crect%20x%3D%221%22%20y%3D%226%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffbf7a%22/%3E%3Crect%20x%3D%222%22%20y%3D%226%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffbf7a%22/%3E%3Crect%20x%3D%223%22%20y%3D%226%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffbf7a%22/%3E%3Crect%20x%3D%224%22%20y%3D%226%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffbf7a%22/%3E%3Crect%20x%3D%225%22%20y%3D%226%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f08a3c%22/%3E%3Crect%20x%3D%226%22%20y%3D%226%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f08a3c%22/%3E%3Crect%20x%3D%227%22%20y%3D%226%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f08a3c%22/%3E%3Crect%20x%3D%228%22%20y%3D%226%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f08a3c%22/%3E%3Crect%20x%3D%229%22%20y%3D%226%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f08a3c%22/%3E%3Crect%20x%3D%2210%22%20y%3D%226%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c25a24%22/%3E%3Crect%20x%3D%2211%22%20y%3D%226%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c25a24%22/%3E%3Crect%20x%3D%2212%22%20y%3D%226%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c25a24%22/%3E%3Crect%20x%3D%220%22%20y%3D%227%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f08a3c%22/%3E%3Crect%20x%3D%221%22%20y%3D%227%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffbf7a%22/%3E%3Crect%20x%3D%222%22%20y%3D%227%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffbf7a%22/%3E%3Crect%20x%3D%223%22%20y%3D%227%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffbf7a%22/%3E%3Crect%20x%3D%224%22%20y%3D%227%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f08a3c%22/%3E%3Crect%20x%3D%225%22%20y%3D%227%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f08a3c%22/%3E%3Crect%20x%3D%226%22%20y%3D%227%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f08a3c%22/%3E%3Crect%20x%3D%227%22%20y%3D%227%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f08a3c%22/%3E%3Crect%20x%3D%228%22%20y%3D%227%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f08a3c%22/%3E%3Crect%20x%3D%229%22%20y%3D%227%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c25a24%22/%3E%3Crect%20x%3D%2210%22%20y%3D%227%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c25a24%22/%3E%3Crect%20x%3D%2211%22%20y%3D%227%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c25a24%22/%3E%3Crect%20x%3D%2212%22%20y%3D%227%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c25a24%22/%3E%3Crect%20x%3D%220%22%20y%3D%228%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23d9702e%22/%3E%3Crect%20x%3D%221%22%20y%3D%228%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f5a65e%22/%3E%3Crect%20x%3D%222%22%20y%3D%228%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23d9702e%22/%3E%3Crect%20x%3D%223%22%20y%3D%228%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23d9702e%22/%3E%3Crect%20x%3D%224%22%20y%3D%228%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23d9702e%22/%3E%3Crect%20x%3D%225%22%20y%3D%228%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23d9702e%22/%3E%3Crect%20x%3D%226%22%20y%3D%228%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23d9702e%22/%3E%3Crect%20x%3D%227%22%20y%3D%228%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23d9702e%22/%3E%3Crect%20x%3D%228%22%20y%3D%228%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23a84a1c%22/%3E%3Crect%20x%3D%229%22%20y%3D%228%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23a84a1c%22/%3E%3Crect%20x%3D%2210%22%20y%3D%228%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23a84a1c%22/%3E%3Crect%20x%3D%2211%22%20y%3D%228%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23a84a1c%22/%3E%3Crect%20x%3D%2212%22%20y%3D%228%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2366290f%22/%3E%3Crect%20x%3D%221%22%20y%3D%229%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23d9702e%22/%3E%3Crect%20x%3D%222%22%20y%3D%229%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23d9702e%22/%3E%3Crect%20x%3D%223%22%20y%3D%229%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23d9702e%22/%3E%3Crect%20x%3D%224%22%20y%3D%229%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23d9702e%22/%3E%3Crect%20x%3D%225%22%20y%3D%229%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23d9702e%22/%3E%3Crect%20x%3D%226%22%20y%3D%229%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23a84a1c%22/%3E%3Crect%20x%3D%227%22%20y%3D%229%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23a84a1c%22/%3E%3Crect%20x%3D%228%22%20y%3D%229%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23a84a1c%22/%3E%3Crect%20x%3D%229%22%20y%3D%229%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23a84a1c%22/%3E%3Crect%20x%3D%2210%22%20y%3D%229%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2366290f%22/%3E%3Crect%20x%3D%2211%22%20y%3D%229%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2366290f%22/%3E%3Crect%20x%3D%221%22%20y%3D%2210%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c25a24%22/%3E%3Crect%20x%3D%222%22%20y%3D%2210%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f08a3c%22/%3E%3Crect%20x%3D%223%22%20y%3D%2210%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f08a3c%22/%3E%3Crect%20x%3D%224%22%20y%3D%2210%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f08a3c%22/%3E%3Crect%20x%3D%225%22%20y%3D%2210%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c25a24%22/%3E%3Crect%20x%3D%226%22%20y%3D%2210%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c25a24%22/%3E%3Crect%20x%3D%227%22%20y%3D%2210%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c25a24%22/%3E%3Crect%20x%3D%228%22%20y%3D%2210%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c25a24%22/%3E%3Crect%20x%3D%229%22%20y%3D%2210%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%237a3216%22/%3E%3Crect%20x%3D%2210%22%20y%3D%2210%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%237a3216%22/%3E%3Crect%20x%3D%2211%22%20y%3D%2210%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%237a3216%22/%3E%3Crect%20x%3D%222%22%20y%3D%2211%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c25a24%22/%3E%3Crect%20x%3D%223%22%20y%3D%2211%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23f08a3c%22/%3E%3Crect%20x%3D%224%22%20y%3D%2211%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c25a24%22/%3E%3Crect%20x%3D%225%22%20y%3D%2211%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c25a24%22/%3E%3Crect%20x%3D%226%22%20y%3D%2211%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c25a24%22/%3E%3Crect%20x%3D%227%22%20y%3D%2211%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c25a24%22/%3E%3Crect%20x%3D%228%22%20y%3D%2211%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%237a3216%22/%3E%3Crect%20x%3D%229%22%20y%3D%2211%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%237a3216%22/%3E%3Crect%20x%3D%2210%22%20y%3D%2211%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%237a3216%22/%3E%3Crect%20x%3D%224%22%20y%3D%2212%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c25a24%22/%3E%3Crect%20x%3D%225%22%20y%3D%2212%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c25a24%22/%3E%3Crect%20x%3D%226%22%20y%3D%2212%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c25a24%22/%3E%3Crect%20x%3D%227%22%20y%3D%2212%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%237a3216%22/%3E%3Crect%20x%3D%228%22%20y%3D%2212%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%237a3216%22/%3E%3C/svg%3E"); }
+    .planet.ringed { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2013%208%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%224%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238fd3ff%22/%3E%3Crect%20x%3D%225%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238fd3ff%22/%3E%3Crect%20x%3D%226%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238fd3ff%22/%3E%3Crect%20x%3D%227%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238fd3ff%22/%3E%3Crect%20x%3D%228%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238fd3ff%22/%3E%3Crect%20x%3D%223%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238fd3ff%22/%3E%3Crect%20x%3D%224%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23eaf8ff%22/%3E%3Crect%20x%3D%225%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23eaf8ff%22/%3E%3Crect%20x%3D%226%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238fd3ff%22/%3E%3Crect%20x%3D%227%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238fd3ff%22/%3E%3Crect%20x%3D%228%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238fd3ff%22/%3E%3Crect%20x%3D%229%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238fd3ff%22/%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238fd3ff%22/%3E%3Crect%20x%3D%223%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23eaf8ff%22/%3E%3Crect%20x%3D%224%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238fd3ff%22/%3E%3Crect%20x%3D%225%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238fd3ff%22/%3E%3Crect%20x%3D%226%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238fd3ff%22/%3E%3Crect%20x%3D%227%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238fd3ff%22/%3E%3Crect%20x%3D%228%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238fd3ff%22/%3E%3Crect%20x%3D%229%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238fd3ff%22/%3E%3Crect%20x%3D%2210%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%233f7fc4%22/%3E%3Crect%20x%3D%220%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffd36e%22/%3E%3Crect%20x%3D%221%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffd36e%22/%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238fd3ff%22/%3E%3Crect%20x%3D%224%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238fd3ff%22/%3E%3Crect%20x%3D%225%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238fd3ff%22/%3E%3Crect%20x%3D%226%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238fd3ff%22/%3E%3Crect%20x%3D%227%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238fd3ff%22/%3E%3Crect%20x%3D%228%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238fd3ff%22/%3E%3Crect%20x%3D%229%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%233f7fc4%22/%3E%3Crect%20x%3D%2211%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffd36e%22/%3E%3Crect%20x%3D%2212%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffd36e%22/%3E%3Crect%20x%3D%222%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffd36e%22/%3E%3Crect%20x%3D%223%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffd36e%22/%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffd36e%22/%3E%3Crect%20x%3D%225%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffd36e%22/%3E%3Crect%20x%3D%226%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffd36e%22/%3E%3Crect%20x%3D%227%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffd36e%22/%3E%3Crect%20x%3D%228%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffd36e%22/%3E%3Crect%20x%3D%229%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffd36e%22/%3E%3Crect%20x%3D%2210%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffd36e%22/%3E%3Crect%20x%3D%222%22%20y%3D%225%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238fd3ff%22/%3E%3Crect%20x%3D%223%22%20y%3D%225%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238fd3ff%22/%3E%3Crect%20x%3D%224%22%20y%3D%225%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238fd3ff%22/%3E%3Crect%20x%3D%225%22%20y%3D%225%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238fd3ff%22/%3E%3Crect%20x%3D%226%22%20y%3D%225%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238fd3ff%22/%3E%3Crect%20x%3D%227%22%20y%3D%225%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238fd3ff%22/%3E%3Crect%20x%3D%228%22%20y%3D%225%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238fd3ff%22/%3E%3Crect%20x%3D%229%22%20y%3D%225%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%233f7fc4%22/%3E%3Crect%20x%3D%2210%22%20y%3D%225%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%233f7fc4%22/%3E%3Crect%20x%3D%223%22%20y%3D%226%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238fd3ff%22/%3E%3Crect%20x%3D%224%22%20y%3D%226%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238fd3ff%22/%3E%3Crect%20x%3D%225%22%20y%3D%226%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238fd3ff%22/%3E%3Crect%20x%3D%226%22%20y%3D%226%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238fd3ff%22/%3E%3Crect%20x%3D%227%22%20y%3D%226%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238fd3ff%22/%3E%3Crect%20x%3D%228%22%20y%3D%226%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%233f7fc4%22/%3E%3Crect%20x%3D%229%22%20y%3D%226%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%233f7fc4%22/%3E%3Crect%20x%3D%224%22%20y%3D%227%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%233f7fc4%22/%3E%3Crect%20x%3D%225%22%20y%3D%227%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%233f7fc4%22/%3E%3Crect%20x%3D%226%22%20y%3D%227%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%233f7fc4%22/%3E%3Crect%20x%3D%227%22%20y%3D%227%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%233f7fc4%22/%3E%3Crect%20x%3D%228%22%20y%3D%227%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%233f7fc4%22/%3E%3C/svg%3E"); }
+    .planet.ringed::after { content: none; }
+    .planet.lit, .planet.ringed.lit { box-shadow: none; filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.55)); }
+    .work .planet { margin-right: calc(var(--gutter) / -2 - 19px); }
+    .projects .planet { margin-left: calc(var(--gutter) / -2 - 19px); }
+    .entry:hover .planet, .entry:focus-within .planet, .entry.open .planet { transform: scale(1.35); }
+
+    .timeline::before { width: 4px; transform: translateX(-2px); box-shadow: none; }
+    .connector { border-top: 3px dotted rgba(255, 255, 255, 0.7); }
+    .columns { font-size: 0.58rem; text-transform: none; }
+    /* Stagger projects so their planets don't sit on top of work planets */
+    .side.projects { padding-top: 1.9rem; }
+
+    .rocket, .ship { width: 33px; height: 36px; margin: -18px 0 0 -16px; image-rendering: pixelated; }
+    .rocket .flame, .ship.thrust .flame { animation: none; transform: none; }
+    .flame .f1 { animation: frameA 0.24s steps(1, end) infinite; }
+    .flame .f2 { animation: frameB 0.24s steps(1, end) infinite; }
+    @keyframes frameA { 0% { opacity: 1; } 50% { opacity: 0; } }
+    @keyframes frameB { 0% { opacity: 0; } 50% { opacity: 1; } }
+
+    .era-head h3 { border-radius: 0; border-width: 3px; font-size: 0.72rem; line-height: 1.6; padding: 0.45rem 0.9rem;
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45); }
+    .era-head h3 .mission { font-size: 0.6rem; color: #ffd36e; }
+    .era-head .years { border-radius: 0; font-size: 0.55rem; padding: 0.25rem 0.5rem; margin-top: 0.5rem; }
+
+    .label { font-size: 0.66rem; line-height: 1.7; }
+    .label small { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 0.8rem; line-height: 1.4; margin-top: 0.15rem; }
+    .entry:hover .label, .entry:focus-within .label, .entry.open .label { text-shadow: 2px 2px 0 #3f5da8; color: #ffe066; }
+
+    .pop, .log { border-radius: 0; border: 3px solid #fff; box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.55); }
+
+    .map-help { font-size: 0.6rem; line-height: 1.9; }
+    .map { border-radius: 0; border: 3px solid #fff; box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.45);
+      background:
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.18) 0 2px, transparent 2px 4px),
+        rgba(5, 11, 31, 0.6); }
+    .map .path { stroke: rgba(255, 255, 255, 0.45); stroke-width: 3; stroke-dasharray: 3 7; shape-rendering: crispEdges; }
+    .map .const { stroke: rgba(170, 200, 255, 0.7); stroke-width: 2; shape-rendering: crispEdges; }
+    .map-star { border-radius: 0; }
+    .map-star.near .planet, .map-star:hover .planet, .map-star:focus-visible .planet { transform: scale(1.5); box-shadow: none; filter: drop-shadow(0 0 4px #fff); }
+    .map-star .name { font-size: 0.55rem; border-radius: 0; border: 2px solid #fff; padding: 0.35rem 0.5rem; transition: none; }
+    .era-name { font-size: 0.55rem; line-height: 1.8; color: #ffd36e; }
+    .log .kicker { font-size: 0.55rem; color: #ffd36e; }
+    .log h3 { font-size: 0.8rem; line-height: 1.6; margin: 0.25rem 0; }
+
+    @media (max-width: 720px) {
+      .work .planet, .projects .planet { margin-left: calc(-1 * var(--gutter) + 0.6rem - 17px); margin-right: 0; }
+      .timeline::before { transform: none; }
+      .rocket { margin-left: -14px; }
+      .label { font-size: 0.6rem; }
+      .side.projects { padding-top: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .flame .f1, .flame .f2 { animation: none; }
+      .flame .f2 { opacity: 0; }
+    }
+
+    /* ================= Galaxies ================= */
+    .galaxy-head { position: relative; text-align: center; margin: 0.5rem 0 2rem; }
+    .galaxy-head h2 {
+      display: inline-block;
+      position: relative;
+      margin: 0;
+      padding: 0.8rem 1.2rem;
+      font: 400 0.95rem/1.5 var(--px);
+      color: #fff;
+      background: #2a1660;
+      border: 3px solid #c9a7ff;
+      box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.5), inset 0 0 0 3px #2a1660, inset 0 0 0 6px #7a55d6;
+    }
+    .galaxy-head.before h2 { background: #4a1f2a; border-color: #ffb199; box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.5), inset 0 0 0 3px #4a1f2a, inset 0 0 0 6px #c46a52; }
+    /* A tiny pixel-art star (the pixel font has no star symbol) */
+    .pxstar {
+      display: inline-block;
+      width: 3px; height: 3px;
+      margin: 0 6px;
+      vertical-align: middle;
+      background: #ffd36e;
+      box-shadow: 0 -3px #ffd36e, 0 3px #ffd36e, -3px 0 #ffd36e, 3px 0 #ffd36e;
+    }
+    .galaxy-head .years {
+      display: block; width: max-content; margin: 0.6rem auto 0; padding: 0.25rem 0.5rem;
+      font: 400 0.55rem/1.5 var(--px); color: var(--muted); background: var(--chip); position: relative;
+    }
+    .era:not(:last-child) + .galaxy-head { margin-top: 1.5rem; }
+    .galaxy {
+      position: absolute;
+      transform: translate(-50%, -50%) rotate(-14deg);
+      pointer-events: none;
+      opacity: 0.62;
+    }
+    /* A square spiral, squashed into the galaxy's oval so it looks tilted */
+    .galaxy .disk {
+      position: absolute;
+      left: 0; top: 50%;
+      width: 100%;
+      aspect-ratio: 1;
+      transform: translateY(-50%) scaleY(var(--squash, 0.6));
+      background: radial-gradient(circle, rgba(200, 230, 255, 0.35), transparent 22%);
+    }
+    .galaxy.before .disk { background: radial-gradient(circle, rgba(255, 220, 190, 0.35), transparent 24%); }
+    .galaxy canvas {
+      display: block;
+      width: 100%; height: 100%;
+      image-rendering: pixelated;
+      /* Arms trail behind the spin, like real spiral galaxies: these arms curl clockwise outward, so they turn counterclockwise */
+      animation: spin 240s steps(240) infinite reverse;
+    }
+    .galaxy.before canvas { animation-duration: 180s; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .galaxy canvas { animation: none; } }
+    .galaxy-name {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font: 400 0.6rem/1.6 var(--px);
+      color: #c9a7ff;
+      white-space: nowrap;
+      pointer-events: none;
+      text-shadow: 2px 2px 0 #000;
+    }
+    .galaxy-name.before { color: #ffb199; }
+    .galaxy { z-index: 0; }
+    /* The rocket slips behind the banners instead of covering their text */
+    .galaxy-head h2, .era-head h3, .era-head .years, .galaxy-head .years { z-index: 6; }
+    .map #map-lines { z-index: 1; }
+    .map-star { z-index: 2; }
+    @media (max-width: 720px) {
+      .galaxy-head { text-align: left; margin-left: calc(-1 * var(--gutter) - 0.25rem); }
+      .galaxy-head h2 { font-size: 0.72rem; }
+      .galaxy-head .years { margin-left: 1.25rem; }
+      .galaxy-name { font-size: 0.5rem; }
+    }
+
+    /* ================= Moons: projects orbit their job or school ================= */
+    .moon {
+      flex: none;
+      display: inline-block;
+      width: 15px; height: 15px;
+      background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%205%205%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%221%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c9d3e6%22/%3E%3Crect%20x%3D%222%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c9d3e6%22/%3E%3Crect%20x%3D%223%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c9d3e6%22/%3E%3Crect%20x%3D%220%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c9d3e6%22/%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffffff%22/%3E%3Crect%20x%3D%222%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c9d3e6%22/%3E%3Crect%20x%3D%223%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c9d3e6%22/%3E%3Crect%20x%3D%224%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c9d3e6%22/%3E%3Crect%20x%3D%220%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c9d3e6%22/%3E%3Crect%20x%3D%221%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c9d3e6%22/%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c9d3e6%22/%3E%3Crect%20x%3D%223%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238b97b0%22/%3E%3Crect%20x%3D%224%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c9d3e6%22/%3E%3Crect%20x%3D%220%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c9d3e6%22/%3E%3Crect%20x%3D%221%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238b97b0%22/%3E%3Crect%20x%3D%222%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c9d3e6%22/%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c9d3e6%22/%3E%3Crect%20x%3D%224%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%237d89a3%22/%3E%3Crect%20x%3D%221%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23c9d3e6%22/%3E%3Crect%20x%3D%222%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%237d89a3%22/%3E%3Crect%20x%3D%223%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%237d89a3%22/%3E%3C/svg%3E") center / contain no-repeat;
+      image-rendering: pixelated;
+      vertical-align: middle;
+    }
+    .era-body + .era-body { margin-top: 1rem; }
+    .side.projects.moons { list-style: none; margin: 0; padding: 0.15rem 0 0; gap: 0.55rem; }
+    .moons .entry { flex-direction: row-reverse; justify-content: flex-end; }
+    .moons .moon { margin-left: 0.35rem; transition: opacity 0.3s steps(3, end), transform 0.3s steps(3, end); }
+    .moons .connector { flex-basis: 1.5rem; }
+    .moons .label { font-size: 0.6rem; }
+    /* Dim until the rocket reaches their planet, then they light up */
+    .era-body .moons .entry { opacity: 0.45; transition: opacity 0.3s steps(3, end); }
+    .era-body.reached .moons .entry, .no-rocket .moons .entry, .moons .entry:hover, .moons .entry:focus-within { opacity: 1; }
+    .era-body.reached .moons .moon { filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.7)); }
+    /* A dotted orbit ring around planets that have moons */
+    .planet.has-moons { outline: 2px dotted rgba(255, 255, 255, 0.55); outline-offset: 4px; border-radius: 50%; }
+    .columns .moon { margin-right: 0.2rem; }
+    .columns .left .planet { margin: 0 0.15rem; }
+
+    /* Star map moons */
+    .map-moon { width: 24px; height: 24px; margin: -12px 0 0 -12px; display: none; }
+    .map-moon.show { display: grid; animation: moonIn 0.3s steps(3, end); }
+    @keyframes moonIn { from { transform: scale(0.2); } to { transform: none; } }
+    .orbit {
+      position: absolute;
+      width: 80px; height: 80px;
+      margin: -40px 0 0 -40px;
+      border: 2px dotted rgba(255, 255, 255, 0.45);
+      border-radius: 50%;
+      pointer-events: none;
+      display: none;
+      z-index: 1;
+    }
+    .orbit.show { display: block; }
+    .log .moon-list { margin-top: 0.7rem; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+    .log .moon-list span { font: 400 0.55rem/1.6 var(--px); color: #ffd36e; }
+    .log button.moon-btn, .log button.back-btn {
+      all: unset; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.35rem 0.6rem;
+      font: 400 0.55rem/1.6 var(--px);
+      border: 2px solid #fff;
+      background: #0e1f4d;
+    }
+    .log button.moon-btn:hover, .log button.back-btn:hover, .log button:focus-visible { background: #2a4f9e; }
+
+    @media (max-width: 720px) {
+      .side.projects.moons { padding-left: 1.75rem; }
+      .moons .connector { flex-basis: 0.6rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .era-body .moons .entry { opacity: 1; }
+      .map-moon.show { animation: none; }
+    }
+
+    /* Long reflections scroll inside their popup */
+    .pop.reflection { max-height: 22rem; overflow-y: auto; }
+    .pop.reflection p + p, .log p + p { margin-top: 0.6rem; }
+    /* An open popup sits above the moons and planets below it */
+    .timeline .entry { position: relative; }
+    .timeline .entry:hover, .timeline .entry:focus-within, .timeline .entry.open { z-index: 30; }
+    .orbit.big { width: 108px; height: 108px; margin: -54px 0 0 -54px; }
+
+    /* ================= Accordion: planets and moons open in place ================= */
+    .timeline .entry { flex-wrap: wrap; }
+    /* Name, connector and planet always share one line; the opened panel starts a new one */
+    .timeline .entry > .label { flex: 1 1 0; min-width: 0; max-width: none; }
+    .timeline .entry > .connector, .timeline .entry > .planet, .timeline .entry > .moon { flex-shrink: 0; }
+    .timeline .entry::after { content: ""; flex: 0 0 100%; height: 0; order: 4; }
+    .timeline .entry > .pop { order: 5; }
+    .timeline .pop {
+      position: static;
+      display: none;
+      flex: 0 0 auto;
+      box-sizing: border-box;
+      width: min(30rem, calc(100% - var(--gutter) / 2 - 0.5rem));
+      margin-top: 0.6rem;
+      visibility: visible;
+      opacity: 1;
+      transform: none;
+      transition: none;
+      text-align: left;
+      animation: unfold 0.2s steps(3, end);
+    }
+    .timeline .pop::before { display: none; }
+    .timeline .work .pop { margin-left: auto; margin-right: calc(var(--gutter) / 2 + 0.5rem); }
+    .timeline .projects .pop { margin-left: 1.5rem; margin-right: auto; width: min(30rem, calc(100% - 1.5rem)); }
+    .timeline .entry.open > .pop { display: block; }
+    .timeline .pop.reflection { max-height: none; overflow: visible; }
+    @keyframes unfold { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+    /* Pixel arrows (the pixel font has no arrow symbols) */
+    .timeline .label::before, .moon-toggle .arrow {
+      content: "";
+      display: inline-block;
+      width: 0; height: 0;
+      margin-right: 0.45rem;
+      vertical-align: 0.1em;
+      border-style: solid;
+      border-width: 4px 0 4px 6px;
+      border-color: transparent transparent transparent #ffd36e;
+      transition: transform 0.15s steps(2, end);
+    }
+    .timeline .entry.open > .label::before, .moon-toggle[aria-expanded="true"] .arrow { transform: rotate(90deg); }
+    .moon-toggle .arrow { margin-right: 0; }
+    .era-body:not(.expanded) .moons > .entry { display: none; }
+    .era-body.expanded .moon-toggle-row { display: none; }
+    .moon-toggle-row { list-style: none; }
+    .moon-toggle {
+      all: unset;
+      cursor: pointer;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      margin-left: 0.4rem;
+      padding: 0.3rem 0.55rem;
+      font: 400 0.55rem/1.6 var(--px);
+      color: #dfe6f5;
+      border: 2px dotted rgba(255, 255, 255, 0.5);
+    }
+    .moon-toggle:hover, .moon-toggle:focus-visible { color: #ffe066; border-style: solid; }
+    @media (max-width: 720px) {
+      .timeline .work .pop { margin-right: 0; margin-left: 0; width: 100%; }
+      .timeline .projects .pop { margin-left: 0; width: 100%; }
+      .moon-toggle { margin-left: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { .timeline .pop { animation: none; } }
+    .timeline .entry > .planet, .timeline .entry > .moon, .timeline .entry > .connector { cursor: pointer; }
+
+    /* One moon holds every talk reflection; each talk folds open */
+    details.talk { border-top: 1px dashed rgba(255, 255, 255, 0.3); padding: 0.55rem 0; }
+    details.talk:last-child { border-bottom: 1px dashed rgba(255, 255, 255, 0.3); }
+    details.talk summary { cursor: pointer; list-style: none; }
+    details.talk summary::-webkit-details-marker { display: none; }
+    details.talk summary::before {
+      content: ""; display: inline-block; width: 0; height: 0; margin-right: 0.45rem; vertical-align: 0.1em;
+      border-style: solid; border-width: 4px 0 4px 6px; border-color: transparent transparent transparent #ffd36e;
+    }
+    details.talk[open] summary::before { transform: rotate(90deg); }
+    details.talk .talk-name { font: 400 0.62rem/1.6 var(--px); color: #fff; }
+    details.talk summary small { display: block; margin: 0.15rem 0 0 1rem; font-size: 0.8rem; color: var(--muted); }
+    details.talk summary:hover .talk-name, details.talk summary:focus-visible .talk-name { color: #ffe066; }
+    details.talk .talk-body { margin: 0.6rem 0 0.2rem 1rem; }
+    details.talk .talk-body p + p { margin-top: 0.6rem; }
+    .timeline .entry.open > .pop:empty { display: none; }
+    .pop .soon { margin-top: 0.55rem; color: var(--muted); font-style: italic; }
+    /* Planet and moon names live in the corner box, not beside the planet */
+    .map-star .name { display: none !important; }
+    .hud {
+      position: absolute;
+      top: 0.75rem; left: 0.75rem;
+      z-index: 8;
+      max-width: calc(100% - 1.5rem);
+      padding: 0.45rem 0.65rem;
+      font: 400 0.6rem/1.6 var(--px);
+      color: #fff;
+      background: rgba(8, 18, 48, 0.92);
+      border: 2px solid #fff;
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
+      pointer-events: none;
+      visibility: hidden;
+    }
+    .hud.show { visibility: visible; }
+  </style>
+</head>
+<body>
+  <div class="sky" id="sky" aria-hidden="true"></div>
+
+  <main>
+    <header>
+      <h1>Kelly Souza</h1>
+      <p class="intro">It's been quite a journey, and I've explored and learned a lot along the way. Today I'm a RevOps Engineer at DoorDash and a graduate student in UH Mānoa's ICS professional program, building with AI and agents. Fly through my missions below.</p>
+      <div class="views" role="group" aria-label="Choose a view">
+        <button type="button" id="show-timeline" aria-pressed="true">Timeline</button>
+        <button type="button" id="show-map" aria-pressed="false">Star map</button>
+      </div>
+    </header>
+
+    <!-- ================= Timeline view ================= -->
+    <!-- Legend for both views -->
+      <div class="columns legend" aria-hidden="true">
+        <div class="left">Planets: work <span class="planet rocky lit"></span> and school <span class="planet ringed lit"></span></div>
+        <div class="right"><span class="moon"></span> Moons: projects</div>
+      </div>
+
+    <div class="timeline-wrap" id="timeline-view">
+
+      <div class="timeline-box">
+      <ol class="timeline" id="timeline" aria-label="Timeline, newest first">
+
+        <li class="galaxy-head" data-galaxy="code">
+          <h2><span class="pxstar" aria-hidden="true"></span> Code galaxy <span class="pxstar" aria-hidden="true"></span></h2>
+          <span class="years">2017–now · three missions</span>
+        </li>
+
+        <li class="era" data-era="Mission 3 · Now">
+          <div class="era-head">
+            <h3><span class="mission">Mission 3</span>Now</h3>
+            <span class="years">Stardate 2025–now</span>
+          </div>
+          <div class="era-body">
+            <div class="side work">
+              <div class="entry">
+                <button class="label" type="button" aria-expanded="false">Master's program · UH Mānoa<small>School · 2026–now</small></button>
+                <span class="connector" aria-hidden="true"></span><span class="planet ringed has-moons" aria-hidden="true"></span>
+                <div class="pop">
+                  <p class="meta">University of Hawaiʻi at Mānoa · ICS professional program · finishing my first semester</p>
+                  <p>ICS 601 Applied Computing Industry Seminar and ICS 603 Applied Computing Fundamentals.</p>
+                </div>
+              </div>
+            </div>
+            <ul class="side projects moons" aria-label="Projects from UH Mānoa">
+              <li class="entry">
+                <button class="label" type="button" aria-expanded="false">Book Finder<small>ICS 603 final project · 2026</small></button>
+                <span class="connector" aria-hidden="true"></span><span class="moon" aria-hidden="true"></span>
+                <div class="pop">
+                  <p>A book club member describes a book they have in mind, or the kind of book they want, and the finder names up to three books that Open Library confirms. Members save picks to a shared shelf and can search it later by description.</p>
+                  <p class="links">
+                    <a href="https://bookfinder-69962332758.us-central1.run.app/">Try the app</a>
+                    <a href="https://github.com/kellysouza/bookFinder">See the code</a>
+                  </p>
+                </div>
+              </li>
+              <li class="entry">
+                <button class="label" type="button" aria-expanded="false">ICS 601 reflections<small>6 seminar talks · Sep–Nov 2026</small></button>
+                <span class="connector" aria-hidden="true"></span><span class="moon" aria-hidden="true"></span>
+                <div class="pop reflection">
+                  <p class="meta">My reflections on guest talks in ICS 601, Applied Computing Industry Seminar, newest first. Open a talk to read it.</p>
+                  <details class="talk">
+                    <summary><span class="talk-name">Sanjiv Nathwani</span><small>Nov 18 · AI and the Transformation of Work: Career Threats and Opportunities</small></summary>
+                    <div class="talk-body">
+                      <p class="meta">Speaker: Sanjiv Nathwani</p>
+                      <p>One thing I liked was that Sanjiv talked about a shift he is seeing, from personal productivity to workflow improvement. A lot of AI use right now helps one person move faster, or gets dropped onto a single step. He was saying the value is in the whole workflow, end to end.</p>
+                      <p>He also talked about work engineering in addition to process reengineering, and about hybrid solutions instead of AI-only ones. Process reengineering changes the process. Work engineering is about how the work is set up for people. The hybrid approach he described puts those together with knowledge management and AI, because AI isn’t everything. What matters is the end-to-end change.</p>
+                      <p>It was also interesting that Sanjiv projects a 30%+ reduction in demand for 1.1 million cognitive workers, and junior roles facing up to an 85% demand reduction. At the same time, he says demand for AI-native talent will grow. When I think back to my job a year ago vs today, I really do wonder exactly what the future of tech jobs will look like. With everything changing so rapidly, I wonder where we will all land, and even what my role will look like in another year.</p>
+                    </div>
+                  </details>
+                  <details class="talk">
+                    <summary><span class="talk-name">Francisco Gonzalez</span><small>Oct 21 · AI in the Cloud: Data Sovereignty, Infrastructure, and Real-World Tradeoffs</small></summary>
+                    <div class="talk-body">
+                      <p class="meta">Speaker: Francisco Gonzalez, Google</p>
+                      <p>I really enjoyed Francisco's talk. Two ideas stayed with me: semantic search, and his point about being the architect of what we build.</p>
+                      <p>Semantic search just came up in a meeting at work a couple days ago, and I was excited that I already knew what the term meant. It's come up in class, and hearing Francisco talk about it made the idea more concrete. In the systems we are building, a lot of the work is finding the right information for a model to use. It was encouraging to watch a class concept show up at work and to already feel familiar with it.</p>
+                      <p>The other idea I keep coming back to is architecting. Francisco's point was to keep the big picture in mind and be able to explain why each piece is there, along with how the pieces fit together. That means building something to fit the need. It is easy, especially with new tools coming out, to architect a system just to find a place to use a cool new tool. The design should start from what the work actually requires, and the tool should earn its place there.</p>
+                    </div>
+                  </details>
+                  <details class="talk">
+                    <summary><span class="talk-name">Meilin Zhan</span><small>Oct 7 · Loop Engineering: Building AI Systems That Act, Evaluate and Improve</small></summary>
+                    <div class="talk-body">
+                      <p class="meta">Speaker: Meilin Zhan, Airbnb</p>
+                      <p>Meilin Zhan’s talk on loop engineering made iterative harness development feel like the practical way to build with agents. Waiting for a perfect harness before using it is unrealistic; the useful path is to run the system, notice where context, validation, or permissions fall short, and fold those fixes back into the workflow. That matches her distinction between retrying one task and improving the harness so the same failure is less likely next time. A reusable skill, clearer instructions, or a better definition of done can come from real use rather than from designing the whole loop up front.</p>
+                    </div>
+                  </details>
+                  <details class="talk">
+                    <summary><span class="talk-name">Anthony Maisonet</span><small>Sep 30 · AI Security: Adversarial Testing, Misuse, and Defense</small></summary>
+                    <div class="talk-body">
+                      <p class="meta">Speaker: Anthony Maisonet, Holocron Security</p>
+                      <p>The point that stuck with me was that being compliant is not the same as being secure. The example of someone in a fully compliant environment still sending TS/SCI data to a personal laptop on home Wi-Fi made that concrete: a checklist can look finished while the real risk is one person making a bad call. The law firm pasting client details into a public LLM, and the agent that quietly rerouted notifications, felt like the same problem moving into AI. People are still the weak link, and undertrained agents are starting to look like the next one. I also didn't realize MSSPs generally aren't liable if something goes wrong, which made his advice to keep at least one person inside who actually understands the system feel practical.</p>
+                      <p>I was curious about AI provenance. From what I understood, it means tracing how a model got to an output so you can explain it, instead of only trusting the answer. That seems like something governance and ATO processes will eventually need if agents are taking real actions. Hearing that cybersecurity in Hawaiʻi is still well behind, and that even a startup here has to look to the mainland to grow, was a useful reality check. The talk left me thinking about whether the people, rules, and infrastructure underneath are actually ready before AI gets access to anything important.</p>
+                    </div>
+                  </details>
+                  <details class="talk">
+                    <summary><span class="talk-name">Thomas Decloedt</span><small>Sep 16 · Data Democracy Through Data Warehousing</small></summary>
+                    <div class="talk-body">
+                      <p class="meta">Speaker: Thomas Decloedt, Webco Hawaii</p>
+                      <p>The most useful part for me was watching someone use tools I already use, just put together for his actual job. I used Snowflake pretty regularly in a previous job, but I hadn’t seen the AI overlay / CoWork side of it yet. It’s always interesting to see how people use the same stack differently. You end up learning things you’d miss if you only ever used the product the way your own team set it up.</p>
+                      <p>The moment that stuck with me most was the “I’m required to enter something, but it’s not really relevant, so I just select a random answer” example. That is so real. If the warehouse is supposed to be a source of truth, a lot of the problem starts before any model or dashboard: people filling required fields with junk because the form demanded an answer. Once that data is ingested, it looks official. Dimensional modeling and a governed data layer make more sense after hearing that. You can let people query in plain English, but only if you trust what sits underneath.</p>
+                      <p>On “custom architecture means more tech debt,” I mostly agree. Whenever you can, you should go with a prebuilt solution and plug and play. That’s less to maintain, easier to hire for, and usually good enough. There will always be gaps though, and those still need custom-built software. The job isn’t to invent a stack for fun. It’s to use the standard tools first, then build only what’s actually missing.</p>
+                    </div>
+                  </details>
+                  <details class="talk">
+                    <summary><span class="talk-name">David Lim</span><small>Sep 9 · Working in the Agentic Era</small></summary>
+                    <div class="talk-body">
+                      <p class="meta">Speaker: David Lim, Tatsu Works</p>
+                      <p>I found David's talk immensely engaging and interesting, especially the topic of what software development looks like in the age of AI. It was particularly interesting that he proposes the majority of our time should be spent improving the process and the harness for processes, so that the work can be more automated than it currently is in standard software development. Also I thought it was interesting that he mentioned that token utilization will become one of the primary focuses of software development. Which is probably true. Software development is always about measuring some sort of metric to track how good you are. At one point, it was how many lines you coded (SLOC), and then that metric became outdated when we realized that the number of lines could just be junk code and wasn't indicative of how good of developer you are. Even in the early days of AI, how many tokens you used meant that you were using AI a lot, and that was great. But now it's more about your token efficiency and using too many tokens is not good. I find it interesting how this parallels with individual lines of code.</p>
+                      <p>Also I love the concept that having AI agents that can write code opens doors for people to create tools. Currently, people have ideas, but their lack of specific coding knowledge blocks their ability to turn those ideas into actual applications and software. AI now bridges that gap, and so I think it's going to increase the availability of apps and products in the marketplace and in the world.</p>
+                    </div>
+                  </details>
+                </div>
+              </li>
+              <li class="entry">
+                <button class="label" type="button" aria-expanded="false">Charlie Dickens scribe<small>ICS 601 scribe · Oct 14, 2026</small></button>
+                <span class="connector" aria-hidden="true"></span><span class="moon" aria-hidden="true"></span>
+                <div class="pop">
+                  <p class="meta">The Art and Science of Benchmarking Agents · Speaker: Charlie Dickens, Snorkel AI · October 14, 2026</p>
+                  <p>My write-up of Charlie Dickens's talk on why a great benchmark is a reliable, calibrated measuring stick, and why what models can do has pulled ahead of what we can evaluate.</p>
+                  <p><span class="todo">[Your reflection on this talk goes here. The zip had none for Oct 14.]</span></p>
+                  <p class="soon">Full write-up (PDF) coming soon.</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+          <div class="era-body">
+            <div class="side work">
+              <div class="entry">
+                <button class="label" type="button" aria-expanded="false">RevOps Engineer · DoorDash<small>Work · 2025–now</small></button>
+                <span class="connector" aria-hidden="true"></span><span class="planet rocky" aria-hidden="true"></span>
+                <div class="pop">
+                  <p>I build revenue operations automations and integrations that support DoorDash's sales and customer success teams. I also work on AI tooling, including building out my team's MCP server so AI assistants can work with our systems.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li class="era" data-era="Mission 2 · Salesforce and Tableau">
+          <div class="era-head">
+            <h3><span class="mission">Mission 2</span>Salesforce and Tableau</h3>
+            <span class="years">Stardate 2018–2025</span>
+          </div>
+          <div class="era-body">
+            <div class="side work">
+              <div class="entry">
+                <button class="label" type="button" aria-expanded="false">Senior Software Engineer · Salesforce<small>Work · 2025</small></button>
+                <span class="connector" aria-hidden="true"></span><span class="planet rocky" aria-hidden="true"></span>
+                <div class="pop">
+                  <p class="meta">Revenue Cloud, Core Platform</p>
+                  <p>Built Java APIs for Revenue Lifecycle Management, including the StartDateAdjustment API.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="era-body">
+            <div class="side work">
+              <div class="entry">
+                <button class="label" type="button" aria-expanded="false">Graduate Certificate · UW Bothell<small>School · 2021</small></button>
+                <span class="connector" aria-hidden="true"></span><span class="planet ringed" aria-hidden="true"></span>
+                <div class="pop">
+                  <p class="meta">University of Washington Bothell</p>
+                  <p>Software design and development.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="era-body">
+            <div class="side work">
+              <div class="entry">
+                <button class="label" type="button" aria-expanded="false">Senior Software Engineer · Salesforce / Tableau<small>Work · 2018–2025</small></button>
+                <span class="connector" aria-hidden="true"></span><span class="planet rocky has-moons" aria-hidden="true"></span>
+                <div class="pop">
+                  <p class="meta">BizTech Revenue Ops, Enterprise Applications</p>
+                  <p>Built integrations between Salesforce and Tableau, implemented usage-based pricing for Tableau, and helped merge Salesforce instances after the Slack acquisition.</p>
+                </div>
+              </div>
+            </div>
+            <ul class="side projects moons" aria-label="Projects from Salesforce / Tableau">
+              <li class="entry">
+                <button class="label" type="button" aria-expanded="false">Agentforce AI agent<small>Hackathon · third place</small></button>
+                <span class="connector" aria-hidden="true"></span><span class="moon" aria-hidden="true"></span>
+                <div class="pop">
+                  <p>Built an Agentforce AI agent for Salesforce's org-wide hackathon and took third place.</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </li>
+
+        <li class="era" data-era="Mission 1 · Ada Developers Academy">
+          <div class="era-head">
+            <h3><span class="mission">Mission 1</span>Ada Developers Academy</h3>
+            <span class="years">Stardate 2017–2018</span>
+          </div>
+          <div class="era-body">
+            <div class="side work">
+              <div class="entry">
+                <button class="label" type="button" aria-expanded="false">SDE Intern · Amazon<small>Internship during Ada · 2017–2018</small></button>
+                <span class="connector" aria-hidden="true"></span><span class="planet rocky" aria-hidden="true"></span>
+                <div class="pop">
+                  <p class="meta">Software Development Engineer Intern</p>
+                  <p>Built and launched a user-facing feature for the Amazon Books app.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="era-body">
+            <div class="side work">
+              <div class="entry">
+                <button class="label" type="button" aria-expanded="false">Ada Developers Academy<small>School · 2017–2018</small></button>
+                <span class="connector" aria-hidden="true"></span><span class="planet ringed has-moons" aria-hidden="true"></span>
+                <div class="pop">
+                  <p class="meta">Full-Stack Software Engineering program</p>
+                  <p>Ruby, Rails, JavaScript, and a month-long capstone.</p>
+                </div>
+              </div>
+            </div>
+            <ul class="side projects moons" aria-label="Projects from Ada Developers Academy">
+              <li class="entry">
+                <button class="label" type="button" aria-expanded="false">Drone capstone<small>Capstone · 2017</small></button>
+                <span class="connector" aria-hidden="true"></span><span class="moon" aria-hidden="true"></span>
+                <div class="pop">
+                  <p>A Node.js web app that flies an AR drone over Wi-Fi.</p>
+                  <p class="links"><a href="https://github.com/kellysouza/capstone_drone">See the code</a></p>
+                </div>
+              </li>
+              <li class="entry">
+                <button class="label" type="button" aria-expanded="false">First projects<small>Ruby, Rails, JavaScript · 2017</small></button>
+                <span class="connector" aria-hidden="true"></span><span class="moon" aria-hidden="true"></span>
+                <div class="pop">
+                  <p>MediaRanker, bEtsy, TREK, a music keyboard, and more from the full-stack program.</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </li>
+
+        <li class="galaxy-head before" data-galaxy="before">
+          <h2><span class="pxstar" aria-hidden="true"></span> Before code galaxy <span class="pxstar" aria-hidden="true"></span></h2>
+        </li>
+
+        <li class="era loose" data-era="Before code galaxy" data-route="reverse">
+          <div class="era-body">
+            <div class="side work">
+              <div class="entry">
+                <button class="label" type="button" aria-expanded="false">Business management<small>Work · about 10 years</small></button>
+                <span class="connector" aria-hidden="true"></span><span class="planet rocky" aria-hidden="true"></span>
+                <div class="pop">
+                  <p><span class="todo">[Draft for Kelly to edit: About ten years in business operations and management before I switched to software.]</span></p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="era-body">
+            <div class="side work">
+              <div class="entry">
+                <button class="label" type="button" aria-expanded="false">B.S. Business Management · University of Phoenix<small>School</small></button>
+                <span class="connector" aria-hidden="true"></span><span class="planet ringed" aria-hidden="true"></span>
+                <div class="pop">
+                  <p class="meta">University of Phoenix, Tacoma campus</p>
+                  <p>Bachelor of Science in Business Management.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="era-body">
+            <div class="side work">
+              <div class="entry">
+                <button class="label" type="button" aria-expanded="false">Hawaii Pacific University<small>School · 2 years</small></button>
+                <span class="connector" aria-hidden="true"></span><span class="planet ringed" aria-hidden="true"></span>
+                <div class="pop">
+                  <p><span class="todo">[Draft for Kelly to edit: Two years of study at Hawaii Pacific University.]</span></p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="era-body">
+            <div class="side work">
+              <div class="entry">
+                <button class="label" type="button" aria-expanded="false">Cryptologic Linguist · US Air Force<small>Work</small></button>
+                <span class="connector" aria-hidden="true"></span><span class="planet rocky" aria-hidden="true"></span>
+                <div class="pop">
+                  <p class="meta">Mandarin Chinese</p>
+                  <p>Top graduate.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+
+      </ol>
+      <svg class="rocket" id="rocket" viewBox="0 0 11 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="0" width="1" height="1" fill="#f4f7ff"/><rect x="4" y="1" width="1" height="1" fill="#f4f7ff"/><rect x="5" y="1" width="1" height="1" fill="#f4f7ff"/><rect x="6" y="1" width="1" height="1" fill="#f4f7ff"/><rect x="4" y="2" width="1" height="1" fill="#f4f7ff"/><rect x="5" y="2" width="1" height="1" fill="#4aa3ff"/><rect x="6" y="2" width="1" height="1" fill="#f4f7ff"/><rect x="3" y="3" width="1" height="1" fill="#f4f7ff"/><rect x="4" y="3" width="1" height="1" fill="#f4f7ff"/><rect x="5" y="3" width="1" height="1" fill="#4aa3ff"/><rect x="6" y="3" width="1" height="1" fill="#f4f7ff"/><rect x="7" y="3" width="1" height="1" fill="#f4f7ff"/><rect x="3" y="4" width="1" height="1" fill="#f4f7ff"/><rect x="4" y="4" width="1" height="1" fill="#f4f7ff"/><rect x="5" y="4" width="1" height="1" fill="#f4f7ff"/><rect x="6" y="4" width="1" height="1" fill="#f4f7ff"/><rect x="7" y="4" width="1" height="1" fill="#f4f7ff"/><rect x="2" y="5" width="1" height="1" fill="#ff5a5a"/><rect x="3" y="5" width="1" height="1" fill="#f4f7ff"/><rect x="4" y="5" width="1" height="1" fill="#f4f7ff"/><rect x="5" y="5" width="1" height="1" fill="#f4f7ff"/><rect x="6" y="5" width="1" height="1" fill="#f4f7ff"/><rect x="7" y="5" width="1" height="1" fill="#f4f7ff"/><rect x="8" y="5" width="1" height="1" fill="#ff5a5a"/><rect x="1" y="6" width="1" height="1" fill="#ff5a5a"/><rect x="2" y="6" width="1" height="1" fill="#ff5a5a"/><rect x="3" y="6" width="1" height="1" fill="#f4f7ff"/><rect x="4" y="6" width="1" height="1" fill="#f4f7ff"/><rect x="5" y="6" width="1" height="1" fill="#f4f7ff"/><rect x="6" y="6" width="1" height="1" fill="#f4f7ff"/><rect x="7" y="6" width="1" height="1" fill="#f4f7ff"/><rect x="8" y="6" width="1" height="1" fill="#ff5a5a"/><rect x="9" y="6" width="1" height="1" fill="#ff5a5a"/><rect x="0" y="7" width="1" height="1" fill="#ff5a5a"/><rect x="1" y="7" width="1" height="1" fill="#ff5a5a"/><rect x="3" y="7" width="1" height="1" fill="#f4f7ff"/><rect x="4" y="7" width="1" height="1" fill="#f4f7ff"/><rect x="5" y="7" width="1" height="1" fill="#f4f7ff"/><rect x="6" y="7" width="1" height="1" fill="#f4f7ff"/><rect x="7" y="7" width="1" height="1" fill="#f4f7ff"/><rect x="9" y="7" width="1" height="1" fill="#ff5a5a"/><rect x="10" y="7" width="1" height="1" fill="#ff5a5a"/><rect x="0" y="8" width="1" height="1" fill="#ff5a5a"/><rect x="3" y="8" width="1" height="1" fill="#f4f7ff"/><rect x="4" y="8" width="1" height="1" fill="#f4f7ff"/><rect x="6" y="8" width="1" height="1" fill="#f4f7ff"/><rect x="7" y="8" width="1" height="1" fill="#f4f7ff"/><rect x="10" y="8" width="1" height="1" fill="#ff5a5a"/><g class="flame"><g class="f1"><rect x="3" y="9" width="1" height="1" fill="#ff8a2a"/><rect x="4" y="9" width="1" height="1" fill="#ffe066"/><rect x="6" y="9" width="1" height="1" fill="#ffe066"/><rect x="7" y="9" width="1" height="1" fill="#ff8a2a"/><rect x="3" y="10" width="1" height="1" fill="#ffe066"/><rect x="7" y="10" width="1" height="1" fill="#ffe066"/><rect x="3" y="11" width="1" height="1" fill="#ffe066"/><rect x="7" y="11" width="1" height="1" fill="#ffe066"/></g><g class="f2"><rect x="3" y="9" width="1" height="1" fill="#ffe066"/><rect x="4" y="9" width="1" height="1" fill="#ff8a2a"/><rect x="6" y="9" width="1" height="1" fill="#ff8a2a"/><rect x="7" y="9" width="1" height="1" fill="#ffe066"/><rect x="3" y="10" width="1" height="1" fill="#ff8a2a"/><rect x="7" y="10" width="1" height="1" fill="#ff8a2a"/></g></g></svg>
+      </div>
+    </div>
+
+    <!-- ================= Star map view ================= -->
+    <section class="map-wrap" id="map-view" aria-label="Star map" hidden>
+      <p class="map-help">The ship follows the route through time. Use the arrow keys to fly forward or back one planet at a time, or press any planet to fly there.</p>
+      <div class="map" id="map" tabindex="0" aria-describedby="log">
+        <div class="hud" id="hud" aria-hidden="true"></div>
+        <svg id="map-lines" aria-hidden="true"></svg>
+        <svg class="ship" id="ship" viewBox="0 0 11 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="0" width="1" height="1" fill="#f4f7ff"/><rect x="4" y="1" width="1" height="1" fill="#f4f7ff"/><rect x="5" y="1" width="1" height="1" fill="#f4f7ff"/><rect x="6" y="1" width="1" height="1" fill="#f4f7ff"/><rect x="4" y="2" width="1" height="1" fill="#f4f7ff"/><rect x="5" y="2" width="1" height="1" fill="#4aa3ff"/><rect x="6" y="2" width="1" height="1" fill="#f4f7ff"/><rect x="3" y="3" width="1" height="1" fill="#f4f7ff"/><rect x="4" y="3" width="1" height="1" fill="#f4f7ff"/><rect x="5" y="3" width="1" height="1" fill="#4aa3ff"/><rect x="6" y="3" width="1" height="1" fill="#f4f7ff"/><rect x="7" y="3" width="1" height="1" fill="#f4f7ff"/><rect x="3" y="4" width="1" height="1" fill="#f4f7ff"/><rect x="4" y="4" width="1" height="1" fill="#f4f7ff"/><rect x="5" y="4" width="1" height="1" fill="#f4f7ff"/><rect x="6" y="4" width="1" height="1" fill="#f4f7ff"/><rect x="7" y="4" width="1" height="1" fill="#f4f7ff"/><rect x="2" y="5" width="1" height="1" fill="#ff5a5a"/><rect x="3" y="5" width="1" height="1" fill="#f4f7ff"/><rect x="4" y="5" width="1" height="1" fill="#f4f7ff"/><rect x="5" y="5" width="1" height="1" fill="#f4f7ff"/><rect x="6" y="5" width="1" height="1" fill="#f4f7ff"/><rect x="7" y="5" width="1" height="1" fill="#f4f7ff"/><rect x="8" y="5" width="1" height="1" fill="#ff5a5a"/><rect x="1" y="6" width="1" height="1" fill="#ff5a5a"/><rect x="2" y="6" width="1" height="1" fill="#ff5a5a"/><rect x="3" y="6" width="1" height="1" fill="#f4f7ff"/><rect x="4" y="6" width="1" height="1" fill="#f4f7ff"/><rect x="5" y="6" width="1" height="1" fill="#f4f7ff"/><rect x="6" y="6" width="1" height="1" fill="#f4f7ff"/><rect x="7" y="6" width="1" height="1" fill="#f4f7ff"/><rect x="8" y="6" width="1" height="1" fill="#ff5a5a"/><rect x="9" y="6" width="1" height="1" fill="#ff5a5a"/><rect x="0" y="7" width="1" height="1" fill="#ff5a5a"/><rect x="1" y="7" width="1" height="1" fill="#ff5a5a"/><rect x="3" y="7" width="1" height="1" fill="#f4f7ff"/><rect x="4" y="7" width="1" height="1" fill="#f4f7ff"/><rect x="5" y="7" width="1" height="1" fill="#f4f7ff"/><rect x="6" y="7" width="1" height="1" fill="#f4f7ff"/><rect x="7" y="7" width="1" height="1" fill="#f4f7ff"/><rect x="9" y="7" width="1" height="1" fill="#ff5a5a"/><rect x="10" y="7" width="1" height="1" fill="#ff5a5a"/><rect x="0" y="8" width="1" height="1" fill="#ff5a5a"/><rect x="3" y="8" width="1" height="1" fill="#f4f7ff"/><rect x="4" y="8" width="1" height="1" fill="#f4f7ff"/><rect x="6" y="8" width="1" height="1" fill="#f4f7ff"/><rect x="7" y="8" width="1" height="1" fill="#f4f7ff"/><rect x="10" y="8" width="1" height="1" fill="#ff5a5a"/><g class="flame"><g class="f1"><rect x="3" y="9" width="1" height="1" fill="#ff8a2a"/><rect x="4" y="9" width="1" height="1" fill="#ffe066"/><rect x="6" y="9" width="1" height="1" fill="#ffe066"/><rect x="7" y="9" width="1" height="1" fill="#ff8a2a"/><rect x="3" y="10" width="1" height="1" fill="#ffe066"/><rect x="7" y="10" width="1" height="1" fill="#ffe066"/><rect x="3" y="11" width="1" height="1" fill="#ffe066"/><rect x="7" y="11" width="1" height="1" fill="#ffe066"/></g><g class="f2"><rect x="3" y="9" width="1" height="1" fill="#ffe066"/><rect x="4" y="9" width="1" height="1" fill="#ff8a2a"/><rect x="6" y="9" width="1" height="1" fill="#ff8a2a"/><rect x="7" y="9" width="1" height="1" fill="#ffe066"/><rect x="3" y="10" width="1" height="1" fill="#ff8a2a"/><rect x="7" y="10" width="1" height="1" fill="#ff8a2a"/></g></g></svg>
+      </div>
+      <div class="log" id="log" aria-live="polite">
+        <p class="kicker">Mission log</p>
+        <p>Fly to a planet to read its log. Planets without rings are jobs, ringed planets are schools, and the moons that orbit them are projects.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 Kelly Souza</p>
+  </footer>
+
+  <script>
+  (function () {
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* ---------- Unfinished drafts stay hidden unless the address ends in ?drafts ---------- */
+    if (!/[?&]drafts\b/.test(location.search)) {
+      document.querySelectorAll('.todo').forEach(function (t) {
+        var p = t.closest('p');
+        if (p && p.textContent.trim() === t.textContent.trim()) {
+          var pop = p.parentElement;
+          p.remove();
+          if (pop && pop.classList.contains('pop') && !pop.children.length) pop.innerHTML = '';
+        } else {
+          t.remove();
+        }
+      });
+    }
+
+    /* ---------- Pastel pixel planets: each job or school gets its own colors ---------- */
+    // [highlight, light, base, band/dark, shadow], plus a ring color for schools
+    var planetColors = [
+      ['UH M',          ['#ffe3f5', '#ffa6dc', '#ea74c4', '#c4559f', '#8a3574'], '#ffe08a'],
+      ['DoorDash',      ['#ffe6d8', '#ffb796', '#f28a6c', '#cf6550', '#94433a']],
+      ['Salesforce<',   ['#e8f6ff', '#ace0ff', '#77bdf2', '#5393d2', '#36639e']],
+      ['UW Bothell',    ['#f2e9ff', '#d1b8ff', '#a989f2', '#8264cf', '#57409a'], '#93ecd8'],
+      ['Tableau',       ['#e4fff2', '#aaf1d1', '#72d5ad', '#48ae8a', '#2d7c63']],
+      ['Amazon',        ['#fffbe0', '#ffeaa6', '#f7cf6d', '#dcaa4c', '#a17533']],
+      ['Ada Developers',['#ddfffb', '#98ede3', '#60cac1', '#3fa49f', '#28716f'], '#ffb6dc'],
+      ['Business management', ['#ffe6ec', '#ffb6c7', '#f088a1', '#cc627f', '#934159']],
+      ['Phoenix',       ['#eaedff', '#bac5ff', '#8a97f1', '#6672cf', '#474b9b'], '#ffd36e'],
+      ['Hawaii Pacific',['#e2fff7', '#a3f2da', '#66d7b6', '#3faf91', '#2a7b67'], '#d3b0ff'],
+      ['Air Force',     ['#fff1d8', '#ffd29e', '#f3ab63', '#d08443', '#955a2d']]
+    ];
+    var spriteCache = {};
+    function planetSprite(pal, ring, seed) {
+      var key = pal.join() + ring + seed;
+      if (spriteCache[key]) return spriteCache[key];
+      var W = ring ? 25 : 16, H = 16;
+      var c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      var ctx = c.getContext('2d');
+      var cx = W / 2, cy = H / 2, r = ring ? 6.6 : 7.6;
+      var a = 11.6, b = 3, slope = -0.2;
+      function ringAt(px, py) {
+        var ex = (px - cx) / a, ey = (py - cy - (px - cx) * slope) / b;
+        var e = ex * ex + ey * ey;
+        return e > 0.68 && e < 1.22 ? (ey < 0 ? 'back' : 'front') : null;
+      }
+      function dot(x, y, col) { ctx.fillStyle = col; ctx.fillRect(x, y, 1, 1); }
+      var x, y, px, py;
+      if (ring) for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+        if (ringAt(x + 0.5, y + 0.5) === 'back') dot(x, y, ring);
+      }
+      for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+        px = x + 0.5; py = y + 0.5;
+        var nx = (px - cx) / r, ny = (py - cy) / r, dist = Math.sqrt(nx * nx + ny * ny);
+        if (dist > 1) continue;
+        var d = nx * 0.6 + ny * 0.8;
+        var i = d < -0.3 ? 1 : d < 0.3 ? 2 : 3;
+        if (dist > 0.86 && d > 0.1) i = 4;
+        var wave = ny * r + 0.6 * Math.sin(nx * 2.4 + seed);
+        if (i < 4 && Math.floor((wave + 20) / 3.2) % 2 === 0) i = Math.min(3, i + 1);
+        if (Math.pow(nx + 0.36, 2) + Math.pow(ny + 0.38, 2) < 0.075) i = 0;
+        dot(x, y, pal[i]);
+      }
+      if (ring) for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+        if (ringAt(x + 0.5, y + 0.5) === 'front') dot(x, y, ring);
+      }
+      return (spriteCache[key] = 'url("' + c.toDataURL() + '")');
+    }
+    function paintPlanet(el, text, idx) {
+      var ringed = el.classList.contains('ringed');
+      var hit = planetColors.filter(function (pc) { return text.indexOf(pc[0].replace('<', '')) !== -1 && (pc[0].slice(-1) !== '<' || text.indexOf('Tableau') === -1); })[0];
+      var pal = hit ? hit[1] : planetColors[idx % planetColors.length][1];
+      var ring = ringed ? ((hit && hit[2]) || '#ffd36e') : null;
+      el.style.backgroundImage = planetSprite(pal, ring, idx * 1.7);
+    }
+    document.querySelectorAll('.timeline .side.work .entry').forEach(function (entry, idx) {
+      paintPlanet(entry.querySelector('.planet'), entry.querySelector('.label').textContent, idx);
+    });
+    document.querySelectorAll('.columns .planet').forEach(function (el, idx) {
+      paintPlanet(el, el.classList.contains('ringed') ? 'UH M' : 'DoorDash', idx);
+    });
+
+    /* ---------- Sky ---------- */
+    var sky = document.getElementById('sky');
+    for (var i = 0; i < 90; i++) {
+      var s = document.createElement('span');
+      var roll = Math.random();
+      s.className = 'star' + (roll < 0.1 ? ' big' : roll < 0.38 ? ' sparkle' + (roll < 0.2 ? ' lg' : '') : '');
+      if (roll >= 0.1 && roll < 0.38) s.style.setProperty('--c', ['#ff8ad8', '#7ff0e0', '#ffe27a', '#8fb8ff', '#c9a7ff'][i % 5]);
+      s.style.left = (Math.random() * 100) + '%';
+      s.style.top = (Math.random() * 100) + '%';
+      s.style.setProperty('--t', (2.5 + Math.random() * 4).toFixed(2) + 's');
+      s.style.setProperty('--d', (-Math.random() * 6).toFixed(2) + 's');
+      sky.appendChild(s);
+    }
+    function shootingStar() {
+      if (!document.hidden) {
+        var el = document.createElement('span');
+        el.className = 'shooting';
+        var fromLeft = Math.random() < 0.5;
+        el.style.left = (fromLeft ? Math.random() * 40 : 50 + Math.random() * 40) + '%';
+        el.style.top = (Math.random() * 45) + '%';
+        var dx = (fromLeft ? 1 : -1) * (300 + Math.random() * 250);
+        var dy = 120 + Math.random() * 120;
+        el.style.setProperty('--dx', dx + 'px');
+        el.style.setProperty('--dy', dy + 'px');
+        el.style.setProperty('--angle', (Math.atan2(dy, dx) * 180 / Math.PI) + 'deg');
+        sky.appendChild(el);
+        setTimeout(function () { el.remove(); }, 1300);
+      }
+      setTimeout(shootingStar, 5000 + Math.random() * 7000);
+    }
+    if (!reduceMotion) setTimeout(shootingStar, 2500);
+
+    /* ---------- Timeline accordion: planets open to show their details and moons ---------- */
+    var entries = Array.prototype.slice.call(document.querySelectorAll('.timeline .entry'));
+    function setOpen(entry, open) {
+      entry.classList.toggle('open', open);
+      entry.querySelector('.label').setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    function setMoons(row, open) {
+      row.classList.toggle('expanded', open);
+      var t = row.querySelector('.moon-toggle');
+      if (t) {
+        t.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+    }
+    function closeAll() {
+      entries.forEach(function (entry) { setOpen(entry, false); });
+      document.querySelectorAll('.timeline .era-body.expanded').forEach(function (row) { setMoons(row, false); });
+      onScroll();
+    }
+    // Each planet with moons gets a "▸ 8 moons" button that stays visible while the moons are folded away
+    document.querySelectorAll('.timeline .moons').forEach(function (ul, i) {
+      var n = ul.querySelectorAll('.entry').length;
+      if (!ul.id) ul.id = 'moons-' + i;
+      var li = document.createElement('li');
+      li.className = 'moon-toggle-row';
+      li.innerHTML = '<button type="button" class="moon-toggle" aria-expanded="false" aria-controls="' + ul.id + '"><span class="arrow" aria-hidden="true"></span>' + n + (n === 1 ? ' moon' : ' moons') + '</button>';
+      ul.insertBefore(li, ul.firstChild);
+      li.querySelector('button').addEventListener('click', function () {
+        var row = ul.closest('.era-body');
+        setMoons(row, !row.classList.contains('expanded'));
+        onScroll();
+      });
+    });
+    entries.forEach(function (entry) {
+      var label = entry.querySelector('.label');
+      // The planet or moon icon (and its dotted connector) work the same as the label
+      entry.querySelectorAll(':scope > .planet, :scope > .moon, :scope > .connector').forEach(function (icon) {
+        icon.addEventListener('click', function () { label.click(); });
+      });
+      label.addEventListener('click', function () {
+        var opening = !entry.classList.contains('open');
+        setOpen(entry, opening);
+        // A planet opens its moons along with its own details
+        if (entry.closest('.side.work')) {
+          var row = entry.closest('.era-body');
+          if (row && row.querySelector('.moons')) setMoons(row, opening);
+        }
+        onScroll();
+      });
+    });
+
+    /* ---------- The rocket rides the line as you scroll ---------- */
+    var timeline = document.getElementById('timeline');
+    var rocket = document.getElementById('rocket');
+    var planets = Array.prototype.slice.call(timeline.querySelectorAll('.side.work .planet'));
+    var ticking = false;
+    function moveRocket() {
+      ticking = false;
+      var box = timeline.getBoundingClientRect();
+      var target = window.innerHeight * 0.45;
+      // Start below the first mission's heading, so the rocket isn't lost behind a banner
+      var first = timeline.querySelector('.era-head');
+      var minY = first ? first.getBoundingClientRect().bottom - box.top + 26 : 0;
+      // Near the end of the page, also follow scroll progress so the rocket reaches the end of the line
+      var maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      var progress = maxScroll > 0 ? Math.min(1, window.scrollY / maxScroll) : 0;
+      var endY = box.height - 12;
+      var y = Math.max(minY, Math.min(endY, Math.max(target - box.top, progress * endY)));
+      rocket.style.top = Math.round(y / 3) * 3 + 'px';
+      var rocketScreenY = box.top + y;
+      planets.forEach(function (p) {
+        var r = p.getBoundingClientRect();
+        var lit = r.top + r.height / 2 <= rocketScreenY + 4;
+        p.classList.toggle('lit', lit);
+        var row = p.closest('.era-body');
+        if (row) row.classList.toggle('reached', lit);
+      });
+    }
+    function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(moveRocket); } }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    moveRocket();
+
+    /* ---------- Star map: constellations you can fly to ---------- */
+    var map = document.getElementById('map');
+    var lines = document.getElementById('map-lines');
+    var ship = document.getElementById('ship');
+    var log = document.getElementById('log');
+    var SVGNS = 'http://www.w3.org/2000/svg';
+
+    // Where each era's constellation sits (percent of the map), oldest at bottom left, newest at top right.
+    var eraSpots = {
+      'Before code galaxy': [15, 72],
+      'Mission 1 · Ada Developers Academy': [41, 44],
+      'Mission 2 · Salesforce and Tableau': [62, 72],
+      'Mission 3 · Now': [83, 30]
+    };
+    // The two galaxies: [center x, center y, width, height] in percent, plus a label spot.
+    // Draws a pixel-art spiral galaxy: a bright core, two curling arms, and star pixels along them
+    function drawSpiral(n, pal, seed, inner) {
+      var c = document.createElement('canvas');
+      c.width = c.height = n;
+      var ctx = c.getContext('2d');
+      var rand = function (x, y) {
+        var h = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453;
+        return h - Math.floor(h);
+      };
+      for (var y = 0; y < n; y++) {
+        for (var x = 0; x < n; x++) {
+          var dx = (x + 0.5) / n * 2 - 1, dy = (y + 0.5) / n * 2 - 1;
+          var r = Math.sqrt(dx * dx + dy * dy);
+          if (r > 1) continue;
+          var th = Math.atan2(dy, dx);
+          var phase = 2 * (th - 3.4 * Math.log(r + 0.04));
+          var arm = Math.pow(Math.max(0, Math.cos(phase)), 4) * Math.max(0, 1 - r) * 1.6;
+          var core = Math.exp(-Math.pow(r / 0.15, 2));
+          var haze = 0.14 * Math.exp(-r * 3);
+          var nz = rand(x, y);
+          var v = core * 1.1 + arm * (0.65 + 0.5 * nz) + haze;
+          var i = v > 0.95 ? 4 : v > 0.6 ? 3 : v > 0.33 ? 2 : v > 0.15 ? 1 : v > 0.07 ? 0 : -1;
+          var useInner = inner && r < 0.3 + 0.18 * rand(y, x);
+          if (arm > 0.35 && nz > 0.955) i = 4; // a star pixel in the arm
+          if (i < 0) continue;
+          ctx.fillStyle = (useInner ? inner : pal)[i];
+          ctx.fillRect(x, y, 1, 1);
+        }
+      }
+      return c;
+    }
+    function squashGalaxies() {
+      var w = map.clientWidth, h = map.clientHeight;
+      galaxies.forEach(function (g) {
+        if (g.el && w) g.el.style.setProperty('--squash', (g.box[3] * h) / (g.box[2] * w));
+      });
+    }
+    var galaxies = [
+      { cls: 'before', name: 'Before code galaxy', box: [16, 68, 28, 56], label: [16, 40], seed: 7,
+        palette: ['rgba(150,60,110,0.24)', 'rgba(205,90,140,0.4)', 'rgba(245,140,160,0.6)', 'rgba(255,200,190,0.85)', '#fff4e6'],
+        inner: ['rgba(220,120,110,0.26)', 'rgba(250,165,120,0.45)', 'rgba(255,205,150,0.65)', 'rgba(255,235,200,0.9)', '#fffaf0'] },
+      { cls: 'code', name: 'Code galaxy', box: [63, 50, 70, 92], label: [63, 6], seed: 3,
+        palette: ['rgba(90,40,170,0.24)', 'rgba(140,60,210,0.4)', 'rgba(185,110,245,0.58)', 'rgba(225,185,255,0.82)', '#fbf4ff'],
+        inner: ['rgba(60,90,200,0.26)', 'rgba(90,150,240,0.45)', 'rgba(140,200,255,0.65)', 'rgba(205,238,255,0.9)', '#ffffff'] }
+    ];
+    galaxies.forEach(function (g) {
+      var el = document.createElement('div');
+      el.className = 'galaxy ' + g.cls;
+      el.style.left = g.box[0] + '%'; el.style.top = g.box[1] + '%';
+      el.style.width = g.box[2] + '%'; el.style.height = g.box[3] + '%';
+      el.innerHTML = '<div class="disk"></div>';
+      el.firstChild.appendChild(drawSpiral(g.cls === 'before' ? 48 : 80, g.palette, g.seed, g.inner));
+      g.el = el;
+      map.appendChild(el);
+      var name = document.createElement('div');
+      name.className = 'galaxy-name ' + g.cls;
+      name.innerHTML = '<span class="pxstar"></span> ' + g.name + ' <span class="pxstar"></span>';
+      name.style.left = g.label[0] + '%'; name.style.top = g.label[1] + '%';
+      map.appendChild(name);
+    });
+    squashGalaxies();
+    window.addEventListener('resize', squashGalaxies);
+    // Loose planets (no constellation) in the Before code galaxy, newest first like the timeline.
+    var loosePattern = [[7, -15], [-4, -6], [6, 4], [-5, 13]];
+    // Star patterns around a constellation's center, in percent offsets.
+    var pattern = [[0, -15], [11, -4], [7, 12], [-7, 12], [-11, -4]];
+
+    var stars = [];
+    var eraEls = Array.prototype.slice.call(document.querySelectorAll('.timeline .era'));
+    eraEls.forEach(function (eraEl) {
+      var name = eraEl.getAttribute('data-era');
+      var loose = eraEl.classList.contains('loose');
+      var center = eraSpots[name];
+      var eraStars = [];
+      eraEl.querySelectorAll('.side.work .entry').forEach(function (entry, i) {
+        var label = entry.querySelector('.label');
+        var count = eraEl.querySelectorAll('.side.work .entry').length;
+        var shape = count === 2 ? [[-6, -6], [6, 6]] : count === 3 ? [[0, -12], [10, 6], [-10, 6]] : pattern;
+        var off = loose ? loosePattern[i % loosePattern.length] : (count === 1 ? [0, 0] : shape[i % shape.length]);
+        var star = {
+          title: label.childNodes[0].textContent.trim(),
+          sub: label.querySelector('small').textContent,
+          html: entry.querySelector('.pop').innerHTML,
+          era: name,
+          loose: loose,
+          kind: entry.querySelector('.planet').classList.contains('ringed') ? 'ringed' : 'rocky',
+          px: center[0] + off[0],
+          py: center[1] + off[1]
+        };
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'map-star';
+        btn.setAttribute('aria-label', star.title + ', ' + star.sub);
+        btn.innerHTML = '<span class="planet ' + star.kind + '"></span><span class="name">' + star.title + '</span>';
+        btn.querySelector('.planet').style.backgroundImage = entry.querySelector('.planet').style.backgroundImage;
+        btn.style.left = star.px + '%';
+        btn.style.top = star.py + '%';
+        if (star.px > 75) btn.classList.add('edge-right');
+        if (star.px < 20) btn.classList.add('edge-left');
+        btn.addEventListener('click', function (e) { e.stopPropagation(); flyTo(star); });
+        map.appendChild(btn);
+        star.el = btn;
+        // This planet's moons (projects), hidden until the ship arrives
+        star.moons = [];
+        var row = entry.closest('.era-body');
+        var moonEntries = row ? row.querySelectorAll('.moons .entry') : [];
+        if (moonEntries.length) {
+          var orbit = document.createElement('div');
+          orbit.className = 'orbit';
+          orbit.style.left = star.px + '%';
+          orbit.style.top = star.py + '%';
+          if (moonEntries.length > 3) orbit.classList.add('big');
+          map.appendChild(orbit);
+          star.orbit = orbit;
+        }
+        var lastEl = btn;
+        moonEntries.forEach(function (me, k) {
+          var ml = me.querySelector('.label');
+          var n = moonEntries.length, rad = n > 3 ? 54 : 40;
+          var a = (n > 3 ? -90 + k * 360 / n : -70 + k * 75) * Math.PI / 180;
+          var moonData = {
+            title: ml.childNodes[0].textContent.trim(),
+            sub: ml.querySelector('small').textContent,
+            html: me.querySelector('.pop').innerHTML,
+            parent: star
+          };
+          var mb = document.createElement('button');
+          mb.type = 'button';
+          mb.className = 'map-star map-moon';
+          if (star.px > 75) mb.classList.add('edge-right');
+          if (star.px < 20) mb.classList.add('edge-left');
+          mb.setAttribute('aria-label', 'Moon: ' + moonData.title + ', ' + moonData.sub);
+          mb.innerHTML = '<span class="moon"></span><span class="name">' + moonData.title + '</span>';
+          mb.style.left = 'calc(' + star.px + '% + ' + Math.round(Math.cos(a) * rad) + 'px)';
+          mb.style.top = 'calc(' + star.py + '% + ' + Math.round(Math.sin(a) * rad) + 'px)';
+          mb.addEventListener('click', function (e) { e.stopPropagation(); showMoonLog(moonData); });
+          lastEl.after(mb);
+          lastEl = mb;
+          moonData.el = mb;
+          star.moons.push(moonData);
+        });
+        stars.push(star);
+        eraStars.push(star);
+      });
+      eraStars.center = center;
+      eraStars.name = name;
+      eraStars.loose = loose;
+      eraEls[eraEls.indexOf(eraEl)].mapStars = eraStars;
+      if (loose) return;
+      var label = document.createElement('div');
+      label.className = 'era-name';
+      label.innerHTML = name.replace(' · ', '<br>');
+      label.style.left = center[0] + '%';
+      var lowest = Math.max.apply(null, eraStars.map(function (st) { return st.py; }));
+      var highest = Math.min.apply(null, eraStars.map(function (st) { return st.py; }));
+      var below = lowest + 11;
+      label.style.top = (below > 95 ? highest - 11 : below) + '%';
+      map.appendChild(label);
+      eraStars.center = center;
+      eraStars.name = name;
+      eraEls[eraEls.indexOf(eraEl)].mapStars = eraStars;
+    });
+
+    // The route: launch pad, then every planet in time order (Mission 1 to now).
+    var route = [];
+    eraEls.slice().reverse().forEach(function (eraEl) {
+      var group = eraEl.mapStars.slice();
+      group.reverse(); // the page lists newest first; the ship flies oldest first
+      route = route.concat(group);
+    });
+    var pts = [];
+    function buildPoints() {
+      var w = map.clientWidth, h = map.clientHeight;
+      pts = [{ x: 0.04 * w, y: 0.95 * h, star: null }];
+      route.forEach(function (s, i) { s.idx = i + 1; pts.push({ x: s.px * w / 100, y: s.py * h / 100, star: s }); });
+      pts[0].d = 0;
+      for (var i = 1; i < pts.length; i++) pts[i].d = pts[i - 1].d + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+    }
+
+    function drawLines() {
+      buildPoints();
+      var w = map.clientWidth, h = map.clientHeight;
+      lines.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+      lines.innerHTML = '';
+      function poly(points, cls) {
+        var pl = document.createElementNS(SVGNS, 'polyline');
+        pl.setAttribute('points', points.map(function (p) { return p.x + ',' + p.y; }).join(' '));
+        pl.setAttribute('class', cls);
+        lines.appendChild(pl);
+      }
+      // Dotted hops between missions (and from the launch pad)
+      for (var i = 1; i < pts.length; i++) {
+        var a = pts[i - 1], b = pts[i];
+        if (!a.star || a.star.era !== b.star.era || b.star.loose) poly([a, b], 'path');
+      }
+      // Constellation lines inside each mission, in route order, closed into a shape
+      eraEls.forEach(function (eraEl) {
+        var group = eraEl.mapStars.map(function (s) { return pts[s.idx]; });
+        if (group.length < 2 || eraEl.mapStars.loose) return;
+        if (group.length > 2) group.push(group[0]);
+        poly(group, 'const');
+      });
+    }
+
+    var cur = 0, goal = 0, angle = 45, near = null, running = false, last = 0;
+
+    function pointAt(d) {
+      for (var i = 1; i < pts.length; i++) {
+        if (d <= pts[i].d || i === pts.length - 1) {
+          var a = pts[i - 1], b = pts[i], len = (b.d - a.d) || 1, t = Math.max(0, Math.min(i === pts.length - 1 ? 1.5 : 1, (d - a.d) / len));
+          return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, dir: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI + 90 };
+        }
+      }
+      return { x: pts[0].x, y: pts[0].y, dir: 45 };
+    }
+    function drawShip(thrust) {
+      var p = pointAt(cur);
+      var snap = 3, turn = Math.round(angle / 45) * 45;
+      ship.style.transform = 'translate(' + Math.round(p.x / snap) * snap + 'px,' + Math.round(p.y / snap) * snap + 'px) rotate(' + turn + 'deg)';
+      ship.classList.toggle('thrust', !!thrust);
+      return p;
+    }
+    function placeShipStart() {
+      buildPoints();
+      cur = 0; goal = 0; angle = 45;
+      showMoons(null);
+      if (near) { near.el.classList.remove('near'); near = null; }
+      drawShip(false);
+    }
+    var logPlanet = null;
+    function showLog(star) {
+      logPlanet = star;
+      var moons = '';
+      if (star.moons && star.moons.length) {
+        moons = '<div class="moon-list"><span>Moons:</span>' + star.moons.map(function (m, i) {
+          return '<button type="button" class="moon-btn" data-moon="' + i + '"><span class="moon" aria-hidden="true"></span>' + m.title + '</button>';
+        }).join('') + '</div>';
+      }
+      log.innerHTML = '<p class="kicker">' + (star.loose ? 'Log · ' : 'Mission log · ') + star.era + '</p><h3>' + star.title + '</h3><p class="sub">' + star.sub + '</p>' + star.html + moons;
+    }
+    function showMoonLog(m) {
+      logPlanet = m.parent;
+      showMoons(m.parent);
+      log.innerHTML = '<p class="kicker">Moon of ' + m.parent.title + ' · Project</p><h3>' + m.title + '</h3><p class="sub">' + m.sub + '</p>' + m.html +
+        '<div class="moon-list"><button type="button" class="back-btn" data-back="1">Back to ' + m.parent.title + '</button></div>';
+    }
+    log.addEventListener('click', function (e) {
+      var mbtn = e.target.closest('[data-moon]');
+      if (mbtn && logPlanet) { showMoonLog(logPlanet.moons[+mbtn.getAttribute('data-moon')]); return; }
+      if (e.target.closest('[data-back]') && logPlanet) showLog(logPlanet);
+    });
+    var shownMoons = null;
+    function showMoons(star) {
+      if (shownMoons === star) return;
+      if (shownMoons) {
+        shownMoons.moons.forEach(function (m) { m.el.classList.remove('show'); });
+        if (shownMoons.orbit) shownMoons.orbit.classList.remove('show');
+      }
+      shownMoons = star;
+      if (star && star.moons) {
+        star.moons.forEach(function (m) { m.el.classList.add('show'); });
+        if (star.orbit) star.orbit.classList.add('show');
+      }
+    }
+    // Names show in a fixed box in the map's top-left corner, so they never cover moons
+    var hud = document.getElementById('hud');
+    function hudShow(text) { hud.textContent = text || ''; hud.classList.toggle('show', !!text); }
+    function hudRest() { hudShow(near ? near.title : ''); }
+    map.addEventListener('mouseover', function (e) {
+      var b = e.target.closest('.map-star');
+      if (b) hudShow(b.querySelector('.name').textContent);
+    });
+    map.addEventListener('mouseout', function (e) {
+      if (e.target.closest('.map-star') && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.map-star'))) hudRest();
+    });
+    map.addEventListener('focusin', function (e) {
+      var b = e.target.closest('.map-star');
+      if (b) hudShow(b.querySelector('.name').textContent);
+    });
+    map.addEventListener('focusout', hudRest);
+    function setNear(star) {
+      if (star === near) return;
+      if (near) near.el.classList.remove('near');
+      near = star;
+      if (near) near.el.classList.add('near');
+      hudRest();
+    }
+    // The ship parks just before a planet (on the side it came from), not on top of it
+    var dockSide = -1, goalD = 0;
+    function dockAt(i) {
+      if (i === 0) return 0;
+      var total = pts[pts.length - 1].d;
+      return Math.max(0, Math.min(total + 30, pts[i].d + dockSide * 30));
+    }
+    function goTo(index) {
+      goal = Math.max(0, Math.min(pts.length - 1, index));
+      if (Math.abs(pts[goal].d - cur) > 30) dockSide = cur > pts[goal].d ? 1 : -1;
+      goalD = dockAt(goal);
+      if (!reduceMotion) showMoons(null);
+      var star = pts[goal].star;
+      if (star) showLog(star);
+      if (reduceMotion) { cur = goalD; drawShip(false); setNear(star); showMoons(star); }
+      else start();
+    }
+    function flyTo(star) { goTo(star.idx); }
+
+    function step(now) {
+      if (!running) return;
+      var dt = Math.min(0.05, (now - last) / 1000 || 0);
+      last = now;
+      var target = goalD, diff = target - cur;
+      if (Math.abs(diff) < 0.5) {
+        cur = target;
+        drawShip(false);
+        setNear(pts[goal].star);
+        showMoons(pts[goal].star);
+        running = false;
+        return;
+      }
+      var dirSign = diff > 0 ? 1 : -1;
+      var speed = Math.max(260, Math.abs(diff) / 1.2);
+      cur += dirSign * Math.min(Math.abs(diff), speed * dt);
+      var p = pointAt(cur);
+      angle = p.dir + (dirSign < 0 ? 180 : 0);
+      drawShip(true);
+      // Planets light up as the ship passes them
+      var passing = null;
+      route.forEach(function (s) { if (Math.hypot(pts[s.idx].x - p.x, pts[s.idx].y - p.y) < 14) passing = s; });
+      setNear(passing);
+      requestAnimationFrame(step);
+    }
+    function start() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(step); } }
+    function stop() { running = false; }
+
+    var forwardKeys = { ArrowRight: 1, ArrowUp: 1, d: 1, D: 1, w: 1, W: 1 };
+    var backKeys = { ArrowLeft: 1, ArrowDown: 1, a: 1, A: 1, s: 1, S: 1 };
+    function mapVisible() { return !document.getElementById('map-view').hidden; }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { closeAll(); if (document.activeElement) document.activeElement.blur(); return; }
+      if (!mapVisible() || !(forwardKeys[e.key] || backKeys[e.key])) return;
+      if (e.target.closest && e.target.closest('a')) return;
+      e.preventDefault();
+      goTo(goal + (forwardKeys[e.key] ? 1 : -1));
+    });
+    // Tapping empty space flies to the nearest planet, along the route
+    map.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('.map-star')) return;
+      var r = map.getBoundingClientRect();
+      var x = e.clientX - r.left, y = e.clientY - r.top, best = Infinity, pick = goal;
+      for (var i = 1; i < pts.length; i++) {
+        var d = Math.hypot(pts[i].x - x, pts[i].y - y);
+        if (d < best) { best = d; pick = i; }
+      }
+      goTo(pick);
+    });
+    window.addEventListener('resize', function () {
+      if (!mapVisible()) return;
+      drawLines();
+      cur = goalD = dockAt(goal);
+      drawShip(false);
+    });
+
+    /* ---------- Switching views ---------- */
+    var btnTimeline = document.getElementById('show-timeline');
+    var btnMap = document.getElementById('show-map');
+    function showView(which) {
+      var isMap = which === 'map';
+      document.getElementById('timeline-view').hidden = isMap;
+      document.getElementById('map-view').hidden = !isMap;
+      btnTimeline.setAttribute('aria-pressed', String(!isMap));
+      btnMap.setAttribute('aria-pressed', String(isMap));
+      if (isMap) {
+        squashGalaxies();
+        drawLines();
+        placeShipStart();
+        map.focus({ preventScroll: true });
+        if (location.hash !== '#star-map') history.replaceState(null, '', '#star-map');
+      } else {
+        stop();
+        if (location.hash) history.replaceState(null, '', location.pathname);
+        onScroll();
+      }
+    }
+    btnTimeline.addEventListener('click', function () { showView('timeline'); });
+    btnMap.addEventListener('click', function () { showView('map'); });
+    if (location.hash === '#star-map') showView('map');
+  })();
+  </script>
+</body>
+</html>
