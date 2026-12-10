@@ -769,8 +769,8 @@
       <h1>Kelly Souza</h1>
       <p class="intro">It's been quite a journey, and I've explored and learned a lot along the way. Today I'm a RevOps Engineer at DoorDash and a graduate student in UH Mānoa's ICS professional program, building with AI and agents. Fly through my missions below.</p>
       <div class="views" role="group" aria-label="Choose a view">
-        <button type="button" id="show-timeline" aria-pressed="true">Timeline</button>
-        <button type="button" id="show-map" aria-pressed="false">Star map</button>
+        <button type="button" id="show-map" aria-pressed="true">Star map</button>
+        <button type="button" id="show-timeline" aria-pressed="false">Timeline</button>
       </div>
     </header>
 
@@ -781,7 +781,7 @@
         <div class="right"><span class="moon"></span> Moons: projects</div>
       </div>
 
-    <div class="timeline-wrap" id="timeline-view">
+    <div class="timeline-wrap" id="timeline-view" hidden>
 
       <div class="timeline-box">
       <ol class="timeline" id="timeline" aria-label="Timeline, newest first">
@@ -932,7 +932,7 @@
           <div class="era-body">
             <div class="side work">
               <div class="entry">
-                <button class="label" type="button" aria-expanded="false">Senior Software Engineer · Salesforce<small>Work · 2020–2025</small></button>
+                <button class="label" type="button" aria-expanded="false">Software Engineer · Salesforce<small>Work · 2020–2025</small></button>
                 <span class="connector" aria-hidden="true"></span><span class="planet rocky has-moons" aria-hidden="true"></span>
                 <div class="pop">
                   <p class="meta">BizTech Revenue Ops, Enterprise Applications</p>
@@ -1131,7 +1131,7 @@
     </div>
 
     <!-- ================= Star map view ================= -->
-    <section class="map-wrap" id="map-view" aria-label="Star map" hidden>
+    <section class="map-wrap" id="map-view" aria-label="Star map">
       <p class="map-help">The ship follows the route through time. Use the arrow keys to fly forward or back one planet at a time, or press any planet to fly there.</p>
       <div class="map" id="map" tabindex="0" aria-describedby="log">
         <div class="hud" id="hud" aria-hidden="true"></div>
@@ -1765,7 +1765,7 @@
     /* ---------- Switching views ---------- */
     var btnTimeline = document.getElementById('show-timeline');
     var btnMap = document.getElementById('show-map');
-    function showView(which) {
+    function showView(which, onLoad) {
       var isMap = which === 'map';
       document.getElementById('timeline-view').hidden = isMap;
       document.getElementById('map-view').hidden = !isMap;
@@ -1775,17 +1775,18 @@
         squashGalaxies();
         drawLines();
         placeShipStart();
-        map.focus({ preventScroll: true });
-        if (location.hash !== '#star-map') try { history.replaceState(null, '', '#star-map'); } catch (err) { /* some previews can't change the address */ }
+        if (!onLoad) map.focus({ preventScroll: true });
+        if (location.hash) try { history.replaceState(null, '', location.pathname + location.search); } catch (err) { /* some previews can't change the address */ }
       } else {
         stop();
-        if (location.hash) try { history.replaceState(null, '', location.pathname); } catch (err) { /* some previews can't change the address */ }
+        if (location.hash !== '#timeline') try { history.replaceState(null, '', '#timeline'); } catch (err) { /* some previews can't change the address */ }
         onScroll();
       }
     }
     btnTimeline.addEventListener('click', function () { showView('timeline'); });
     btnMap.addEventListener('click', function () { showView('map'); });
-    if (location.hash === '#star-map') showView('map');
+    // The star map is the landing page; #timeline opens the timeline instead
+    showView(location.hash === '#timeline' ? 'timeline' : 'map', true);
   })();
   </script>
 </body>
