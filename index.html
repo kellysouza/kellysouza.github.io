@@ -370,7 +370,13 @@
     /* Phones: the line moves to the left and every label sits to its right */
     @media (max-width: 720px) {
       :root { --gutter: 2.25rem; --line-x: 0.6rem; }
-      .columns { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; justify-content: flex-start; margin-left: 0; }
+      html, body { overflow-x: hidden; }
+      main { padding: 1.75rem 0.85rem 3.5rem; }
+      header { margin-bottom: 1.5rem; }
+      h1 { font-size: clamp(1.25rem, 9vw, 1.85rem); line-height: 1.35; }
+      .intro { font-size: 0.95rem; }
+      .views { margin-top: 1.15rem; }
+      .columns { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; justify-content: flex-start; margin-left: 0; font-size: 0.5rem; line-height: 1.7; }
       .columns .left { justify-content: flex-start; }
       .timeline { padding-left: var(--gutter); }
       .timeline::before { transform: none; }
@@ -384,6 +390,21 @@
       .connector { flex: 0 0 0.75rem; margin: 0 0.5rem 0 0.25rem; }
       .label { max-width: none; flex: 1; }
       .work .pop, .projects .pop { left: 0; right: auto; width: 100%; }
+      /* Star map: taller phone layout so planets aren't crushed together */
+      .map {
+        height: min(78dvh, 640px);
+        min-height: 520px;
+        max-width: 100%;
+      }
+      .map-help { font-size: 0.48rem; line-height: 1.85; margin-bottom: 0.55rem; }
+      .map .galaxy-name { font-size: 0.4rem; }
+      .map .era-name { font-size: 0.4rem; line-height: 1.5; }
+      .map-star .name { font-size: 0.45rem; max-width: 7.5rem; }
+      .map .planet, .map .planet.rocky, .map .planet.ringed { width: 30px; height: 20px; }
+      .map-star { width: 30px; height: 20px; margin: -10px 0 0 -15px; }
+      .log { min-height: 5.5rem; padding: 0.75rem 0.85rem; }
+      .log h3 { font-size: 0.7rem; }
+      .log .kicker { font-size: 0.48rem; }
     }
 
     /* ================= 8-bit arcade skin ================= */
@@ -1194,7 +1215,7 @@
 
     <!-- ================= Star map view ================= -->
     <section class="map-wrap" id="map-view" aria-label="Star map">
-      <p class="map-help">The ship follows the route through time. Use the arrow keys to fly forward or back one planet at a time, or press any planet to fly there.</p>
+      <p class="map-help">The ship follows the route through time. Tap a planet to fly there. On a keyboard, use the arrow keys to move one planet at a time.</p>
       <div class="map" id="map" tabindex="0" aria-describedby="log">
         <div class="hud" id="hud" aria-hidden="true"></div>
         <svg id="map-lines" aria-hidden="true"></svg>
@@ -1430,12 +1451,21 @@
     var SVGNS = 'http://www.w3.org/2000/svg';
 
     // Where each era's constellation sits (percent of the map), oldest at bottom left, newest at top right.
-    var eraSpots = {
+    var eraSpotsWide = {
       'Home galaxy': [17, 64],
       'Mission 1 · Ada Developers Academy': [51, 40],
       'Mission 2 · Salesforce and Tableau': [68, 70],
       'Mission 3 · Now': [86, 28]
     };
+    // Phone: more vertical breathing room so Home/Code galaxies don't crush together.
+    var eraSpotsNarrow = {
+      'Home galaxy': [28, 78],
+      'Mission 1 · Ada Developers Academy': [42, 48],
+      'Mission 2 · Salesforce and Tableau': [70, 62],
+      'Mission 3 · Now': [74, 20]
+    };
+    function mapNarrow() { return map.clientWidth > 0 && map.clientWidth < 560; }
+    function eraSpots() { return mapNarrow() ? eraSpotsNarrow : eraSpotsWide; }
     // The two galaxies: [center x, center y, width, height] in percent, plus a label spot.
     // Draws a pixel-art spiral galaxy: a bright core, two curling arms, and star pixels along them
     function drawSpiral(n, pal, seed, inner) {
@@ -1475,18 +1505,20 @@
       });
     }
     var galaxies = [
-      { cls: 'before', name: 'Home galaxy', box: [17, 63, 27, 60], label: [17, 29], seed: 7,
+      { cls: 'before', name: 'Home galaxy', seed: 7,
+        wide: { box: [17, 63, 27, 60], label: [17, 29] },
+        narrow: { box: [30, 76, 48, 42], label: [30, 52] },
         palette: ['rgba(150,60,110,0.24)', 'rgba(205,90,140,0.4)', 'rgba(245,140,160,0.6)', 'rgba(255,200,190,0.85)', '#fff4e6'],
         inner: ['rgba(220,120,110,0.26)', 'rgba(250,165,120,0.45)', 'rgba(255,205,150,0.65)', 'rgba(255,235,200,0.9)', '#fffaf0'] },
-      { cls: 'code', name: 'Code galaxy', box: [70, 50, 58, 94], label: [70, 6], seed: 3,
+      { cls: 'code', name: 'Code galaxy', seed: 3,
+        wide: { box: [70, 50, 58, 94], label: [70, 6] },
+        narrow: { box: [68, 38, 62, 72], label: [68, 4] },
         palette: ['rgba(90,40,170,0.24)', 'rgba(140,60,210,0.4)', 'rgba(185,110,245,0.58)', 'rgba(225,185,255,0.82)', '#fbf4ff'],
         inner: ['rgba(60,90,200,0.26)', 'rgba(90,150,240,0.45)', 'rgba(140,200,255,0.65)', 'rgba(205,238,255,0.9)', '#ffffff'] }
     ];
     galaxies.forEach(function (g) {
       var el = document.createElement('div');
       el.className = 'galaxy ' + g.cls;
-      el.style.left = g.box[0] + '%'; el.style.top = g.box[1] + '%';
-      el.style.width = g.box[2] + '%'; el.style.height = g.box[3] + '%';
       el.innerHTML = '<div class="disk"></div>';
       el.firstChild.appendChild(drawSpiral(g.cls === 'before' ? 48 : 80, g.palette, g.seed, g.inner));
       g.el = el;
@@ -1494,11 +1526,22 @@
       var name = document.createElement('div');
       name.className = 'galaxy-name ' + g.cls;
       name.innerHTML = '<span class="pxstar"></span> ' + g.name + ' <span class="pxstar"></span>';
-      name.style.left = g.label[0] + '%'; name.style.top = g.label[1] + '%';
+      g.nameEl = name;
       map.appendChild(name);
     });
-    squashGalaxies();
-    window.addEventListener('resize', squashGalaxies);
+    function placeGalaxies() {
+      var narrow = mapNarrow();
+      galaxies.forEach(function (g) {
+        var spot = narrow ? g.narrow : g.wide;
+        g.box = spot.box; g.label = spot.label;
+        g.el.style.left = g.box[0] + '%'; g.el.style.top = g.box[1] + '%';
+        g.el.style.width = g.box[2] + '%'; g.el.style.height = g.box[3] + '%';
+        g.nameEl.style.left = g.label[0] + '%'; g.nameEl.style.top = g.label[1] + '%';
+      });
+      squashGalaxies();
+    }
+    placeGalaxies();
+    window.addEventListener('resize', placeGalaxies);
     // A side quest comet: the ship stops there after business management, before jumping to the Code galaxy
     var questStars = [];
     document.querySelectorAll('.timeline .side.quest .entry').forEach(function (q) {
@@ -1511,24 +1554,26 @@
       cb.innerHTML = '<span class="comet"></span><span class="name">' + qTitle + '</span>';
       var qStar = {
         title: qTitle, sub: ql.querySelector('small').textContent, html: q.querySelector('.pop').innerHTML,
-        era: 'Home galaxy', loose: true, quest: true, kind: 'comet', px: 35, py: 48, moons: [], el: cb
+        era: 'Home galaxy', loose: true, quest: true, kind: 'comet',
+        offX: 0, offY: 0, widePos: [35, 48], narrowPos: [48, 58], moons: [], el: cb
       };
-      cb.style.left = qStar.px + '%'; cb.style.top = qStar.py + '%';
       cb.addEventListener('click', function (e) { e.stopPropagation(); flyTo(qStar); revealLog(); });
       map.appendChild(cb);
       questStars.push(qStar);
     });
     // Easter egg: a shy raccoon planet peeking in from the left edge, off the route
+    var eggStar = null;
     (function () {
       var eb = document.createElement('button');
       eb.type = 'button';
       eb.className = 'map-star map-egg';
       eb.setAttribute('aria-label', 'A mysterious planet');
-      var egg = {
+      eggStar = {
         title: 'Planet Raccoon', sub: 'Secret planet · you found it!', egg: true, era: 'Home galaxy', loose: true, moons: [], el: eb,
+        widePos: [2, 42], narrowPos: [4, 36],
         html: '<p>Fun fact: as a teenager, I had a pet raccoon. Yes, really.</p><p class="links"><a class="play-btn" href="heist.html">Play Trash Panda Galaxy Heist</a></p>'
       };
-      eb.addEventListener('click', function (e) { e.stopPropagation(); eb.classList.add('found'); showLog(egg); revealLog(); });
+      eb.addEventListener('click', function (e) { e.stopPropagation(); eb.classList.add('found'); showLog(eggStar); revealLog(); });
       map.appendChild(eb);
     })();
     // Loose planets (no constellation) in the Home galaxy, newest first like the timeline.
@@ -1537,11 +1582,12 @@
     var pattern = [[0, -15], [11, -4], [7, 12], [-7, 12], [-11, -4]];
 
     var stars = [];
+    var eraLabels = [];
     var eraEls = Array.prototype.slice.call(document.querySelectorAll('.timeline .era'));
     eraEls.forEach(function (eraEl) {
       var name = eraEl.getAttribute('data-era');
       var loose = eraEl.classList.contains('loose');
-      var center = eraSpots[name];
+      var center = eraSpots()[name] || eraSpotsWide[name];
       var eraStars = [];
       eraEl.querySelectorAll('.side.work .entry').forEach(function (entry, i) {
         var label = entry.querySelector('.label');
@@ -1555,6 +1601,8 @@
           era: name,
           loose: loose,
           kind: entry.querySelector('.planet').classList.contains('ringed') ? 'ringed' : 'rocky',
+          offX: off[0],
+          offY: off[1],
           px: center[0] + off[0],
           py: center[1] + off[1]
         };
@@ -1564,10 +1612,6 @@
         btn.setAttribute('aria-label', star.title + ', ' + star.sub);
         btn.innerHTML = '<span class="planet ' + star.kind + '"></span><span class="name">' + star.title + '</span>';
         btn.querySelector('.planet').style.backgroundImage = entry.querySelector('.planet').style.backgroundImage;
-        btn.style.left = star.px + '%';
-        btn.style.top = star.py + '%';
-        if (star.px > 75) btn.classList.add('edge-right');
-        if (star.px < 20) btn.classList.add('edge-left');
         btn.addEventListener('click', function (e) { e.stopPropagation(); flyTo(star); revealLog(); });
         map.appendChild(btn);
         star.el = btn;
@@ -1578,8 +1622,6 @@
         if (moonEntries.length) {
           var orbit = document.createElement('div');
           orbit.className = 'orbit';
-          orbit.style.left = star.px + '%';
-          orbit.style.top = star.py + '%';
           if (moonEntries.length > 3) orbit.classList.add('big');
           map.appendChild(orbit);
           star.orbit = orbit;
@@ -1593,17 +1635,15 @@
             title: ml.childNodes[0].textContent.trim(),
             sub: ml.querySelector('small').textContent,
             html: me.querySelector('.pop').innerHTML,
-            parent: star
+            parent: star,
+            angle: a,
+            rad: rad
           };
           var mb = document.createElement('button');
           mb.type = 'button';
           mb.className = 'map-star map-moon';
-          if (star.px > 75) mb.classList.add('edge-right');
-          if (star.px < 20) mb.classList.add('edge-left');
           mb.setAttribute('aria-label', 'Moon: ' + moonData.title + ', ' + moonData.sub);
           mb.innerHTML = '<span class="moon"></span><span class="name">' + moonData.title + '</span>';
-          mb.style.left = 'calc(' + star.px + '% + ' + Math.round(Math.cos(a) * rad) + 'px)';
-          mb.style.top = 'calc(' + star.py + '% + ' + Math.round(Math.sin(a) * rad) + 'px)';
           mb.addEventListener('click', function (e) { e.stopPropagation(); showMoonLog(moonData); revealLog(); });
           lastEl.after(mb);
           lastEl = mb;
@@ -1613,7 +1653,6 @@
         stars.push(star);
         eraStars.push(star);
       });
-      eraStars.center = center;
       eraStars.name = name;
       eraStars.loose = loose;
       eraEls[eraEls.indexOf(eraEl)].mapStars = eraStars;
@@ -1621,16 +1660,53 @@
       var label = document.createElement('div');
       label.className = 'era-name';
       label.innerHTML = name.replace(' · ', '<br>');
-      label.style.left = center[0] + '%';
-      var lowest = Math.max.apply(null, eraStars.map(function (st) { return st.py; }));
-      var highest = Math.min.apply(null, eraStars.map(function (st) { return st.py; }));
-      var below = lowest + 11;
-      label.style.top = (below > 95 ? highest - 11 : below) + '%';
       map.appendChild(label);
-      eraStars.center = center;
-      eraStars.name = name;
-      eraEls[eraEls.indexOf(eraEl)].mapStars = eraStars;
+      eraLabels.push({ el: label, era: name, stars: eraStars });
     });
+
+    function placeStarEl(star, scale) {
+      var spots = eraSpots();
+      var center = spots[star.era] || eraSpotsWide[star.era] || [50, 50];
+      var sx = scale == null ? (mapNarrow() ? 0.72 : 1) : scale;
+      if (star.widePos) {
+        var pos = mapNarrow() ? star.narrowPos : star.widePos;
+        star.px = pos[0]; star.py = pos[1];
+      } else {
+        star.px = center[0] + star.offX * sx;
+        star.py = center[1] + star.offY * sx;
+      }
+      star.el.style.left = star.px + '%';
+      star.el.style.top = star.py + '%';
+      star.el.classList.toggle('edge-right', star.px > 75);
+      star.el.classList.toggle('edge-left', star.px < 20);
+      if (star.orbit) {
+        star.orbit.style.left = star.px + '%';
+        star.orbit.style.top = star.py + '%';
+      }
+      var moonScale = mapNarrow() ? 0.78 : 1;
+      star.moons.forEach(function (m) {
+        var rad = Math.round(m.rad * moonScale);
+        m.el.style.left = 'calc(' + star.px + '% + ' + Math.round(Math.cos(m.angle) * rad) + 'px)';
+        m.el.style.top = 'calc(' + star.py + '% + ' + Math.round(Math.sin(m.angle) * rad) + 'px)';
+        m.el.classList.toggle('edge-right', star.px > 75);
+        m.el.classList.toggle('edge-left', star.px < 20);
+      });
+    }
+    function placeMapStars() {
+      var scale = mapNarrow() ? 0.72 : 1;
+      stars.forEach(function (star) { placeStarEl(star, scale); });
+      questStars.forEach(function (star) { placeStarEl(star, scale); });
+      if (eggStar) placeStarEl(eggStar, scale);
+      eraLabels.forEach(function (item) {
+        var center = eraSpots()[item.era] || eraSpotsWide[item.era];
+        var lowest = Math.max.apply(null, item.stars.map(function (st) { return st.py; }));
+        var highest = Math.min.apply(null, item.stars.map(function (st) { return st.py; }));
+        var below = lowest + (mapNarrow() ? 9 : 11);
+        item.el.style.left = center[0] + '%';
+        item.el.style.top = (below > 95 ? highest - 9 : below) + '%';
+      });
+    }
+    placeMapStars();
 
     // The route: launch pad, then every planet in time order (Mission 1 to now).
     var route = [];
@@ -1865,6 +1941,8 @@
     map.addEventListener('pointercancel', endMapTap);
     window.addEventListener('resize', function () {
       if (!mapVisible()) return;
+      placeGalaxies();
+      placeMapStars();
       drawLines();
       cur = goalD = dockAt(goal);
       drawShip(false);
@@ -1880,7 +1958,8 @@
       btnTimeline.setAttribute('aria-pressed', String(!isMap));
       btnMap.setAttribute('aria-pressed', String(isMap));
       if (isMap) {
-        squashGalaxies();
+        placeGalaxies();
+        placeMapStars();
         drawLines();
         placeShipStart();
         if (!onLoad) map.focus({ preventScroll: true });
