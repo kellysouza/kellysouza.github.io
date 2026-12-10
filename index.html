@@ -1869,8 +1869,10 @@
       else start();
     }
     function flyTo(star) { goTo(star.idx); }
-    // After a click on the map, bring the mission log into view if it's below the fold
+    // After a click on the map, bring the mission log into view if it's below the fold.
+    // On phones, leave the page still — forced scroll feels jumpy while you're flying.
     function revealLog() {
+      if (mapNarrow() || window.matchMedia('(pointer: coarse)').matches) return;
       var r = log.getBoundingClientRect();
       if (r.bottom > window.innerHeight || r.top < 0) log.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
     }
