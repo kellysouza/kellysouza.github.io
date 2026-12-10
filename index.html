@@ -277,7 +277,7 @@
       border-radius: 16px;
       background: radial-gradient(ellipse at 70% 20%, rgba(80,120,255,0.25), transparent 60%), rgba(5, 11, 31, 0.55);
       overflow: hidden;
-      touch-action: none;
+      touch-action: pan-y;
       cursor: crosshair;
       user-select: none;
       -webkit-user-select: none;
@@ -1838,17 +1838,31 @@
       e.preventDefault();
       goTo(goal + (forwardKeys[e.key] ? 1 : -1));
     });
-    // Tapping empty space flies to the nearest planet, along the route
+    // A real tap on empty space flies to the nearest planet. Finger-scrolls must not steer the ship.
+    var mapTap = null;
     map.addEventListener('pointerdown', function (e) {
       if (e.target.closest('.map-star')) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      mapTap = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
+    });
+    map.addEventListener('pointermove', function (e) {
+      if (!mapTap || e.pointerId !== mapTap.id) return;
+      if (Math.hypot(e.clientX - mapTap.x, e.clientY - mapTap.y) > 12) mapTap.moved = true;
+    });
+    function endMapTap(e) {
+      if (!mapTap || e.pointerId !== mapTap.id) return;
+      var tap = mapTap; mapTap = null;
+      if (tap.moved || e.type === 'pointercancel') return;
       var r = map.getBoundingClientRect();
-      var x = e.clientX - r.left, y = e.clientY - r.top, best = Infinity, pick = goal;
+      var x = tap.x - r.left, y = tap.y - r.top, best = Infinity, pick = goal;
       for (var i = 1; i < pts.length; i++) {
         var d = Math.hypot(pts[i].x - x, pts[i].y - y);
         if (d < best) { best = d; pick = i; }
       }
       goTo(pick);
-    });
+    }
+    map.addEventListener('pointerup', endMapTap);
+    map.addEventListener('pointercancel', endMapTap);
     window.addEventListener('resize', function () {
       if (!mapVisible()) return;
       drawLines();
