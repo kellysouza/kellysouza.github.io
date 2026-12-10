@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trash Panda Galaxy Heist · Kelly Souza</title>
+  <meta name="description" content="A tiny stealth game: a raccoon in a spacesuit swipes shiny space junk without getting caught in the station's searchlight.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root { --space: #050b1f; --text: #f4f7ff; --muted: #b4c2e8; --glow: #7fb2ff; --chip: #0e1f4d; --ring: #ffd36e; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text);
+      background: linear-gradient(#2a4f9e, #142a66 30%, var(--space) 70%);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      display: flex; flex-direction: column; align-items: center; padding: 1.5rem 1rem 2rem;
+    }
+    h1, .px { font-family: "Press Start 2P", monospace; }
+    h1 { font-size: clamp(1rem, 3.5vw, 1.6rem); margin: 0.5rem 0 0.25rem; text-align: center; line-height: 1.5; text-shadow: 3px 3px 0 #0b1845; }
+    .tag { color: var(--muted); margin: 0 0 1rem; text-align: center; max-width: 40rem; line-height: 1.5; }
+    a { color: var(--glow); }
+    a:focus-visible, button:focus-visible, canvas:focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; }
+    .back { font-family: "Press Start 2P", monospace; font-size: 0.6rem; align-self: flex-start; margin-bottom: 0.5rem; }
+    .stage { position: relative; width: min(100%, 960px); border: 4px solid #fff; box-shadow: 6px 6px 0 #0b1845; background: #02040d; }
+    canvas { display: block; width: 100%; height: auto; image-rendering: auto; touch-action: none; cursor: crosshair; }
+    .hud { display: flex; justify-content: space-between; gap: 1rem; width: min(100%, 960px); font-family: "Press Start 2P", monospace; font-size: 0.6rem; padding: 0.6rem 0.2rem; color: var(--muted); flex-wrap: wrap; }
+    .hud b { color: var(--ring); font-weight: normal; }
+    .overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; text-align: center; padding: 1.5rem; background: rgba(2, 4, 13, 0.82); }
+    .overlay[hidden] { display: none; }
+    .overlay h2 { font-family: "Press Start 2P", monospace; font-size: clamp(0.8rem, 3vw, 1.2rem); margin: 0; color: var(--ring); line-height: 1.6; }
+    .overlay p { margin: 0; max-width: 34rem; line-height: 1.6; }
+    .overlay ul { text-align: left; margin: 0; padding-left: 1.2rem; line-height: 1.7; max-width: 32rem; }
+    .btn { font-family: "Press Start 2P", monospace; font-size: 0.75rem; color: #0b1845; background: var(--ring); border: 3px solid #fff; padding: 0.8rem 1.2rem; cursor: pointer; box-shadow: 4px 4px 0 #0b1845; }
+    .btn:hover { background: #fff; }
+    .small { font-size: 0.85rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <a class="back" href="./#star-map">&lt; Back to the star map</a>
+  <h1>Trash Panda Galaxy Heist</h1>
+  <p class="tag">A raccoon in a tiny spacesuit, a sleepy space station, and a whole sky full of shiny junk. Stay out of the searchlight.</p>
+
+  <div class="hud" aria-live="polite">
+    <span>Stash: <b id="score">0</b></span>
+    <span>In paws: <b id="carry">0</b></span>
+    <span>Lives: <b id="lives">3</b></span>
+    <span>Time: <b id="time">90</b></span>
+    <span>Best: <b id="best">0</b></span>
+  </div>
+  <div class="stage">
+    <canvas id="game" width="320" height="200" tabindex="0" aria-label="Game area. Use arrow keys or WASD to move the raccoon."></canvas>
+    <div class="overlay" id="start">
+      <h2>Trash Panda<br>Galaxy Heist</h2>
+      <ul>
+        <li>Float around and grab <b>shiny space junk</b>.</li>
+        <li>Bring it home to your <b>getaway UFO</b> at the bottom to stash it. The more you carry, the more it's worth.</li>
+        <li>Stay out of the <b>searchlight</b>. Hide behind an asteroid, or duck into your UFO. Get caught and you drop everything you're holding.</li>
+      </ul>
+      <p class="small">Arrow keys or WASD to move. On a phone, touch and drag. P to pause.</p>
+      <button class="btn" type="button" id="play">Start the heist</button>
+    </div>
+    <div class="overlay" id="end" hidden>
+      <h2 id="end-title">Heist over</h2>
+      <p id="end-text"></p>
+      <button class="btn" type="button" id="again">Heist again</button>
+    </div>
+  </div>
+  <p class="small" style="margin-top:1rem">An original mini game made for fun. The raccoon is real-ish: I had a pet raccoon as a teenager.</p>
+
+  <script>
+  (function () {
+    var cv = document.getElementById('game'), g = cv.getContext('2d');
+    var W = 320, H = 200;
+    var dpr = Math.min(3, window.devicePixelRatio || 1);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var $ = function (id) { return document.getElementById(id); };
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* ---------- Pixel sprites (props) ---------- */
+    function sprite(rows, map) {
+      var c = document.createElement('canvas'); c.width = rows[0].length; c.height = rows.length;
+      var x = c.getContext('2d');
+      rows.forEach(function (r, j) { for (var i = 0; i < r.length; i++) if (map[r[i]]) { x.fillStyle = map[r[i]]; x.fillRect(i, j, 1, 1); } });
+      return c;
+    }
+    function oval(x, y, rx, ry, color) {
+      g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); g.fillStyle = color; g.fill();
+    }
+    function strokeOval(x, y, rx, ry, color, width) {
+      g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+      g.strokeStyle = color; g.lineWidth = width || 1; g.stroke();
+    }
+    // Small chubby space raccoon (black/grey + bubble helmet + striped tail), sized to slip past asteroids
+    function drawRaccoon(now, wob) {
+      var y = wob * 0.6;
+      var sway = reduceMotion ? 0 : Math.sin(now / 320) * 0.08;
+      // Tail like the reference: thick in the middle, stripes, sharp point
+      g.save();
+      g.translate(2.5, 5 + y);
+      g.rotate(-0.55 + sway);
+      var rings = ['#2a2a2a', '#cfcfcf', '#1a1a1a', '#d8d8d8', '#1a1a1a', '#cfcfcf', '#1a1a1a', '#d0d0d0', '#111'];
+      for (var i = 0; i < rings.length; i++) {
+        var t = i / (rings.length - 1);
+        // bulge mid-tail, then taper hard to a tip
+        var bulge = Math.sin(t * Math.PI); // 0 at ends, 1 in middle
+        var tx = -1 - i * 1.85;
+        var ty = Math.sin(t * 0.9) * 1.1;
+        var rx = 1.4 + bulge * 2.4 - t * 0.6;
+        var ry = 1.1 + bulge * 1.9 - t * 0.5;
+        if (t > 0.85) { rx = 1.1 * (1 - (t - 0.85) / 0.15); ry = 0.9 * (1 - (t - 0.85) / 0.15); }
+        oval(tx, ty, Math.max(0.35, rx), Math.max(0.28, ry), rings[i]);
+      }
+      // Sharp tip
+      g.fillStyle = '#111';
+      g.beginPath();
+      g.moveTo(-17.6, 0.9);
+      g.lineTo(-14.8, -0.5);
+      g.lineTo(-14.8, 2.3);
+      g.closePath();
+      g.fill();
+      g.restore();
+
+      // Chubby body + light belly
+      oval(0, 4.2 + y, 5.0, 4.5, '#6a6a6a');
+      oval(0.1, 4.7 + y, 3.0, 2.8, '#e6e6e6');
+      oval(-4.2, 4.0 + y, 1.4, 1.2, '#6a6a6a');
+      oval(4.2, 4.0 + y, 1.4, 1.2, '#6a6a6a');
+      oval(-2.0, 7.8 + y, 1.4, 1.1, '#3a3a3a');
+      oval(2.0, 7.8 + y, 1.4, 1.1, '#3a3a3a');
+
+      // Bubble helmet
+      oval(0, -2.8 + y, 6.0, 5.7, 'rgba(200,220,240,0.28)');
+      strokeOval(0, -2.8 + y, 6.0, 5.7, '#c9d3e0', 1.1);
+
+      // Diamond / inverted-triangle face with pointed cheek tufts (like the reference)
+      g.fillStyle = '#9a9a9a';
+      g.beginPath();
+      g.moveTo(0, -5.7 + y);                 // crown
+      g.lineTo(2.4, -5.1 + y);
+      g.lineTo(4.4, -3.0 + y);               // right cheek point (fur tuft)
+      g.lineTo(2.4, -1.0 + y);
+      g.lineTo(0, 0.35 + y);                 // snout tip
+      g.lineTo(-2.4, -1.0 + y);
+      g.lineTo(-4.4, -3.0 + y);              // left cheek point
+      g.lineTo(-2.4, -5.1 + y);
+      g.closePath();
+      g.fill();
+      // Soften crown a little
+      oval(0, -4.6 + y, 2.6, 1.5, '#9a9a9a');
+
+      // Triangular ears
+      g.fillStyle = '#4a4a4a';
+      g.beginPath(); g.moveTo(-2.8, -5.9 + y); g.lineTo(-1.5, -4.5 + y); g.lineTo(-3.4, -4.4 + y); g.fill();
+      g.beginPath(); g.moveTo(2.8, -5.9 + y); g.lineTo(1.5, -4.5 + y); g.lineTo(3.4, -4.4 + y); g.fill();
+      g.fillStyle = '#d6d0c8';
+      g.beginPath(); g.moveTo(-2.6, -5.5 + y); g.lineTo(-2.0, -4.7 + y); g.lineTo(-2.9, -4.7 + y); g.fill();
+      g.beginPath(); g.moveTo(2.6, -5.5 + y); g.lineTo(2.0, -4.7 + y); g.lineTo(2.9, -4.7 + y); g.fill();
+
+      // Mask stretches out into the cheek points
+      g.fillStyle = '#2a2a2a';
+      g.beginPath();
+      g.moveTo(-3.9, -3.05 + y);
+      g.quadraticCurveTo(-1.6, -4.0 + y, 0, -3.2 + y);
+      g.quadraticCurveTo(1.6, -4.0 + y, 3.9, -3.05 + y);
+      g.quadraticCurveTo(2.2, -1.7 + y, 0, -1.9 + y);
+      g.quadraticCurveTo(-2.2, -1.7 + y, -3.9, -3.05 + y);
+      g.fill();
+
+      // Eyes
+      oval(-1.55, -2.95 + y, 0.5, 0.55, '#111');
+      oval(1.55, -2.95 + y, 0.5, 0.55, '#111');
+      oval(-1.4, -3.15 + y, 0.18, 0.18, '#fff');
+      oval(1.7, -3.15 + y, 0.18, 0.18, '#fff');
+
+      // Light snout tapering to a point
+      g.fillStyle = '#e8e4dc';
+      g.beginPath();
+      g.moveTo(-1.6, -1.7 + y);
+      g.lineTo(0, 0.25 + y);
+      g.lineTo(1.6, -1.7 + y);
+      g.quadraticCurveTo(0, -2.1 + y, -1.6, -1.7 + y);
+      g.fill();
+      oval(0, -0.15 + y, 0.45, 0.35, '#111'); // nose
+
+      // Glass shine
+      g.strokeStyle = 'rgba(255,255,255,0.65)'; g.lineWidth = 0.9;
+      g.beginPath(); g.ellipse(-1.9, -4.6 + y, 1.6, 0.9, -0.5, 0, Math.PI); g.stroke();
+    }
+    function drawUfo(now) {
+      var pulse = reduceMotion ? 0.5 : 0.5 + 0.5 * Math.sin(now / 180);
+      // Soft glow under the saucer
+      oval(HOME.x, HOME.y + 5, 10 + pulse * 2, 2.2, 'rgba(147,236,216,' + (0.12 + pulse * 0.12) + ')');
+      // Hull
+      oval(HOME.x, HOME.y + 1.5, 13, 4.2, '#9aa6bc');
+      oval(HOME.x, HOME.y + 0.6, 12, 3.4, '#e8ecf4');
+      oval(HOME.x, HOME.y + 1.8, 10, 2.2, '#c5ccd8');
+      // Rim lights
+      for (var i = -2; i <= 2; i++) {
+        oval(HOME.x + i * 4.2, HOME.y + 2.4, 1.1, 0.8, i % 2 ? '#ffd36e' : '#93ecd8');
+      }
+      // Dome cockpit
+      oval(HOME.x, HOME.y - 3.2, 5.2, 4.0, 'rgba(150,210,240,0.45)');
+      strokeOval(HOME.x, HOME.y - 3.2, 5.2, 4.0, '#d7e6f5', 1);
+      oval(HOME.x - 1.4, HOME.y - 4.6, 1.6, 1.0, 'rgba(255,255,255,0.45)');
+      // Drop-here glow
+      g.fillStyle = 'rgba(147,236,216,' + (carry.length ? 0.35 + 0.25 * Math.sin(now / 200) : 0.15) + ')';
+      g.fillRect(HOME.x - 12, HOME.y - 9, 24, 1);
+    }
+    var station = sprite([
+      '......yy......',
+      '..bbbbbbbbbb..',
+      'bbccccccccccbb',
+      'bcdcdcdcdcdccb',
+      'bbccccccccccbb',
+      '..bbbbbbbbbb..',
+      '.....bllb.....'
+    ], { y: '#ffd36e', b: '#8ea2f5', c: '#4a589f', d: '#ffe9a8', l: '#fff7c2' });
+    // Shiny junk: name + little pixel icon
+    var LOOT = [
+      { name: 'bottle cap', rows: ['.yyy.', 'yoooy', 'yoyoy', 'yoooy', '.yyy.'], map: { y: '#ffd36e', o: '#f3ab63' } },
+      { name: 'satellite bolt', rows: ['ss.', 'sss', '.sm', '..m', '..m'], map: { s: '#e8ecf4', m: '#a3aab8' } },
+      { name: 'rover wheel', rows: ['.kkk.', 'kgggk', 'kgwgk', 'kgggk', '.kkk.'], map: { k: '#565d6c', g: '#a3aab8', w: '#fff' } },
+      { name: 'lost spoon', rows: ['.ss', 'sss', '.s.', 's..', 's..'], map: { s: '#dfe6f2' } },
+      { name: 'star sticker', rows: ['..y..', 'yyyyy', '.yyy.', 'y...y', '.....'], map: { y: '#ffe27a' } },
+      { name: 'foil wrapper', rows: ['cpcp', 'pcpc', 'cpcp', 'pcpc'], map: { c: '#93ecd8', p: '#ff9ad8' } },
+      { name: 'moon cookie', rows: ['.ttt.', 'tbtbt', 'ttttt', 'tbttt', '.ttt.'], map: { t: '#f0c48a', b: '#6b3f22' } },
+      { name: 'ring pop', rows: ['.pp.', 'pppp', '.pp.', '.yy.', 'y..y'], map: { p: '#ff7ab8', y: '#ffd36e' } }
+    ];
+    LOOT.forEach(function (l) { l.img = sprite(l.rows, l.map); });
+
+    /* ---------- World ---------- */
+    var stars = [];
+    for (var i = 0; i < 90; i++) stars.push({ x: Math.random() * W, y: Math.random() * H, b: Math.random(), s: Math.random() < 0.12 ? 2 : 1 });
+    var ST = { x: W / 2, y: 16 };                    // searchlight lamp
+    var HOME = { x: W / 2, y: H - 14, r: 14 };       // getaway UFO
+    var keys = {}, touch = null;
+    var state = 'menu', last = 0, t0 = 0;
+    var P, loot, rocks, light, score, carry, lives, timeLeft, msgs, caughtT, best = 0;
+    try { best = +(localStorage.getItem('heistBest') || 0); } catch (e) { /* storage blocked: no saved best */ }
+    $('best').textContent = best;
+
+    function reset() {
+      P = { x: HOME.x, y: HOME.y - 16, vx: 0, vy: 0, face: 1, hit: 2 };   // a moment of safety at the start
+      score = 0; carry = []; lives = 3; timeLeft = 90; msgs = []; caughtT = 0;
+      light = { a: Math.PI / 2, speed: 0.42, width: 0.2, len: 230 };   // beam starts off to the side
+      rocks = [];
+      for (var i = 0; i < 4; i++) rocks.push({ x: 40 + i * 78 + Math.random() * 30, y: 70 + Math.random() * 60, r: 9 + Math.random() * 5, spin: Math.random() * 6 });
+      loot = []; for (var j = 0; j < 4; j++) spawnLoot();
+      hud();
+    }
+    function spawnLoot() {
+      var tries = 0, x, y;
+      do { x = 14 + Math.random() * (W - 28); y = 40 + Math.random() * (H - 80); tries++; }
+      while (tries < 30 && (Math.hypot(x - HOME.x, y - HOME.y) < 40 || rocks.some(function (r) { return Math.hypot(x - r.x, y - r.y) < r.r + 8; })));
+      loot.push({ x: x, y: y, kind: LOOT[Math.floor(Math.random() * LOOT.length)], bob: Math.random() * 6 });
+    }
+    function say(text, color) { msgs.push({ text: text, color: color || '#ffd36e', t: 1.6 }); }
+    function hud() {
+      $('score').textContent = score; $('carry').textContent = carry.length;
+      $('lives').textContent = lives; $('time').textContent = Math.max(0, Math.ceil(timeLeft));
+    }
+
+    /* ---------- Searchlight ---------- */
+    function lightAngle() { return Math.PI / 2 + Math.sin(light.a) * 1.15; }   // sweeps left-right below the station
+    function blocked(px, py) {
+      // An asteroid between the lamp and the raccoon casts a safe shadow
+      return rocks.some(function (r) {
+        var dx = px - ST.x, dy = py - ST.y, L = dx * dx + dy * dy;
+        var u = Math.max(0, Math.min(1, ((r.x - ST.x) * dx + (r.y - ST.y) * dy) / L));
+        var cx = ST.x + u * dx, cy = ST.y + u * dy;
+        return u < 0.97 && Math.hypot(r.x - cx, r.y - cy) < r.r;
+      });
+    }
+    function inLight(px, py) {
+      var dx = px - ST.x, dy = py - ST.y, d = Math.hypot(dx, dy);
+      if (d > light.len) return false;
+      var diff = Math.atan2(dy, dx) - lightAngle();
+      diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+      return Math.abs(diff) < light.width && !blocked(px, py);
+    }
+
+    /* ---------- Loop ---------- */
+    function update(dt) {
+      timeLeft -= dt;
+      light.a += dt * light.speed;
+      light.speed = 0.42 + Math.min(0.9, score * 0.025);   // the guard wakes up as your stash grows
+      light.width = 0.2 + Math.min(0.12, score * 0.004);
+
+      // Movement: floaty, like a raccoon in zero-g
+      var ax = 0, ay = 0, acc = 260;
+      if (keys.ArrowLeft || keys.a) ax -= 1;
+      if (keys.ArrowRight || keys.d) ax += 1;
+      if (keys.ArrowUp || keys.w) ay -= 1;
+      if (keys.ArrowDown || keys.s) ay += 1;
+      if (touch) { var tx = touch.x - P.x, ty = touch.y - P.y, tl = Math.hypot(tx, ty); if (tl > 3) { ax = tx / tl; ay = ty / tl; } }
+      var heavy = 1 - Math.min(0.45, carry.length * 0.07);  // greedy paws are slower paws
+      P.vx += ax * acc * heavy * dt; P.vy += ay * acc * heavy * dt;
+      P.vx *= Math.pow(0.08, dt); P.vy *= Math.pow(0.08, dt);
+      var max = 95 * heavy, sp = Math.hypot(P.vx, P.vy);
+      if (sp > max) { P.vx *= max / sp; P.vy *= max / sp; }
+      P.x = Math.max(8, Math.min(W - 8, P.x + P.vx * dt));
+      P.y = Math.max(34, Math.min(H - 8, P.y + P.vy * dt));
+      if (Math.abs(P.vx) > 4) P.face = P.vx > 0 ? 1 : -1;
+      rocks.forEach(function (r) {
+        r.spin += dt * 0.4;
+        var d = Math.hypot(P.x - r.x, P.y - r.y), m = r.r + 3.5;  // small raccoon slips past moons more easily
+        if (d < m && d > 0.001) { var nx = (P.x - r.x) / d, ny = (P.y - r.y) / d; P.x = r.x + nx * m; P.y = r.y + ny * m; P.vx *= 0.3; P.vy *= 0.3; }
+      });
+
+      // Grab loot
+      for (var i = loot.length - 1; i >= 0; i--) {
+        var l = loot[i]; l.bob += dt * 3;
+        if (Math.hypot(P.x - l.x, P.y - l.y) < 11) {
+          carry.push(l.kind); loot.splice(i, 1); spawnLoot();
+          say('Ooh, a ' + l.kind.name + '!');
+        }
+      }
+      // Stash at home: bonus for carrying a lot at once
+      if (carry.length && Math.hypot(P.x - HOME.x, P.y - HOME.y) < HOME.r + 8) {
+        var n = carry.length, pts = n + Math.floor(n * (n - 1) / 2);
+        score += pts; carry = [];
+        say(n > 1 ? 'Stashed ' + n + '! +' + pts + ' (greed bonus)' : 'Stashed! +1', '#93ecd8');
+      }
+      // Caught?
+      if (P.hit > 0) P.hit -= dt;
+      else if (inLight(P.x, P.y) && Math.hypot(P.x - HOME.x, P.y - HOME.y) > HOME.r + 10) {   // hiding in the UFO is always safe
+        lives--; P.hit = 2.2; caughtT = 0.5;
+        say(carry.length ? 'Caught! Dropped ' + carry.length + '...' : 'Caught in the light!', '#ff8a8a');
+        carry.forEach(function (k) { loot.push({ x: P.x + (Math.random() - 0.5) * 30, y: P.y + (Math.random() - 0.5) * 30, kind: k, bob: 0 }); });
+        carry = [];
+        loot.forEach(function (l) { l.x = Math.max(10, Math.min(W - 10, l.x)); l.y = Math.max(40, Math.min(H - 40, l.y)); });
+        P.x = HOME.x; P.y = HOME.y - 16; P.vx = P.vy = 0;
+      }
+      if (caughtT > 0) caughtT -= dt;
+      msgs.forEach(function (m) { m.t -= dt; }); msgs = msgs.filter(function (m) { return m.t > 0; });
+      hud();
+      if (lives <= 0 || timeLeft <= 0) finish();
+    }
+
+    function draw(now) {
+      g.fillStyle = '#02040d'; g.fillRect(0, 0, W, H);
+      stars.forEach(function (s) {
+        var tw = reduceMotion ? 0.7 : 0.45 + 0.55 * Math.abs(Math.sin(now / 900 + s.b * 9));
+        g.globalAlpha = tw; g.fillStyle = s.b > 0.8 ? '#ffe27a' : s.b > 0.6 ? '#93ecd8' : '#f4f7ff';
+        g.fillRect(Math.floor(s.x), Math.floor(s.y), s.s, s.s);
+      });
+      g.globalAlpha = 1;
+
+      // Searchlight cone (drawn under everything; asteroid shadows cut through it)
+      var a = lightAngle();
+      g.save();
+      g.beginPath(); g.moveTo(ST.x, ST.y + 4);
+      g.arc(ST.x, ST.y + 4, light.len, a - light.width, a + light.width); g.closePath();
+      g.fillStyle = caughtT > 0 ? 'rgba(255,120,120,0.35)' : 'rgba(255,240,170,0.2)'; g.fill();
+      g.globalCompositeOperation = 'destination-out';
+      rocks.forEach(function (r) {
+        // Shadow wedge behind each asteroid
+        var dx = r.x - ST.x, dy = r.y - ST.y, d = Math.hypot(dx, dy), ang = Math.atan2(dy, dx), half = Math.asin(Math.min(0.99, r.r / d));
+        g.beginPath();
+        g.moveTo(r.x + Math.cos(ang - Math.PI / 2) * r.r, r.y + Math.sin(ang - Math.PI / 2) * r.r);
+        g.lineTo(ST.x + Math.cos(ang - half) * 400, ST.y + Math.sin(ang - half) * 400);
+        g.lineTo(ST.x + Math.cos(ang + half) * 400, ST.y + Math.sin(ang + half) * 400);
+        g.lineTo(r.x + Math.cos(ang + Math.PI / 2) * r.r, r.y + Math.sin(ang + Math.PI / 2) * r.r);
+        g.closePath(); g.fillStyle = 'rgba(0,0,0,0.85)'; g.fill();
+      });
+      g.restore();
+
+      g.drawImage(station, ST.x - 7, ST.y - 6);
+      drawUfo(now);
+
+      rocks.forEach(function (r) {
+        g.fillStyle = '#4b3a5e'; g.beginPath(); g.arc(Math.round(r.x), Math.round(r.y), r.r, 0, 7); g.fill();
+        g.fillStyle = '#6d5688'; g.beginPath(); g.arc(Math.round(r.x - 2), Math.round(r.y - 2), r.r - 3, 0, 7); g.fill();
+        g.fillStyle = '#3a2c49';
+        for (var k = 0; k < 3; k++) g.fillRect(Math.round(r.x + Math.cos(r.spin + k * 2.1) * r.r * 0.5), Math.round(r.y + Math.sin(r.spin + k * 2.1) * r.r * 0.5), 2, 2);
+      });
+
+      loot.forEach(function (l) {
+        var y = Math.round(l.y + (reduceMotion ? 0 : Math.sin(l.bob) * 1.5));
+        g.drawImage(l.kind.img, Math.round(l.x) - 2, y - 2);
+        if (!reduceMotion && Math.sin(now / 150 + l.bob) > 0.85) { g.fillStyle = '#fff'; g.fillRect(Math.round(l.x) + 3, y - 4, 1, 1); }
+      });
+
+      // Raccoon (blinks while invincible after a catch)
+      if (!(P.hit > 0 && Math.floor(now / 100) % 2)) {
+        g.save(); g.translate(P.x, P.y);
+        if (P.face > 0) g.scale(-1, 1);
+        var wob = reduceMotion ? 0 : Math.sin(now / 300);
+        drawRaccoon(now, wob);
+        carry.slice(0, 4).forEach(function (k, i) { g.drawImage(k.img, 4 + i * 2, -10 - i * 2 + wob); });  // loot pile on its back
+        g.restore();
+      }
+
+      g.font = '8px "Press Start 2P", monospace'; g.textAlign = 'center';
+      msgs.forEach(function (m, i) {
+        g.globalAlpha = Math.min(1, m.t * 2); g.fillStyle = '#02040d';
+        g.fillText(m.text, W / 2 + 1, H / 2 - 20 - i * 12 + 1);
+        g.fillStyle = m.color; g.fillText(m.text, W / 2, H / 2 - 20 - i * 12);
+      });
+      g.globalAlpha = 1;
+    }
+
+    function frame(now) {
+      if (state !== 'play') return;
+      var dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+      update(dt); draw(now);
+      if (state === 'play') requestAnimationFrame(frame);
+    }
+    function begin() {
+      reset(); state = 'play';
+      $('start').hidden = true; $('end').hidden = true;
+      cv.focus({ preventScroll: true });
+      last = performance.now(); requestAnimationFrame(frame);
+    }
+    function finish() {
+      state = 'over';
+      var newBest = score > best;
+      if (newBest) { best = score; try { localStorage.setItem('heistBest', best); } catch (e) {} $('best').textContent = best; }
+      $('end-title').textContent = lives <= 0 ? 'Busted!' : 'Time\'s up!';
+      var rank = score >= 40 ? 'Legendary trash panda' : score >= 20 ? 'Master of midnight snacks' : score >= 8 ? 'Promising bandit' : 'Baby raccoon';
+      $('end-text').textContent = 'Your stash: ' + score + ' shiny things. Rank: ' + rank + '.' + (newBest ? ' New best!' : '');
+      $('end').hidden = false; $('again').focus();
+    }
+    function pause() {
+      if (state === 'play') { state = 'paused'; say('Paused (P to resume)'); draw(performance.now()); }
+      else if (state === 'paused') { state = 'play'; msgs = []; last = performance.now(); requestAnimationFrame(frame); }
+    }
+
+    $('play').addEventListener('click', begin);
+    $('again').addEventListener('click', begin);
+    window.addEventListener('keydown', function (e) {
+      var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if (k === 'p' || k === 'Escape') { pause(); return; }
+      if (/^Arrow/.test(k) || 'wasd'.indexOf(k) !== -1 && k.length === 1) {
+        keys[k] = true; if (state === 'play') e.preventDefault();
+      }
+      if ((k === 'Enter' || k === ' ') && state === 'menu' && document.activeElement === cv) begin();
+    });
+    window.addEventListener('keyup', function (e) { keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = false; });
+    window.addEventListener('blur', function () { keys = {}; if (state === 'play') pause(); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden && state === 'play') pause(); });
+    function pt(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
+    cv.addEventListener('pointerdown', function (e) { touch = pt(e); cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener('pointermove', function (e) { if (touch) touch = pt(e); });
+    ['pointerup', 'pointercancel'].forEach(function (ev) { cv.addEventListener(ev, function () { touch = null; }); });
+
+    // Draw a calm first frame behind the start screen
+    reset(); draw(0);
+  })();
+  </script>
+</body>
+</html>
