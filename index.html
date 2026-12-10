@@ -2143,7 +2143,8 @@
 
     var raf = 0, last = 0;
     function frame(now) {
-      var dt = Math.min(0.05, (now - last) / 1000 || 0);
+      // The first frame's timestamp can be slightly earlier than the time the game opened
+      var dt = Math.max(0, Math.min(0.05, (now - last) / 1000 || 0));
       last = now;
       if (state === 'play') update(dt); else moveStork(dt);
       draw();
@@ -2153,11 +2154,14 @@
     /* ---------- Controls ---------- */
     var LEFT = { ArrowLeft: 1, a: 1, A: 1 }, RIGHT = { ArrowRight: 1, d: 1, D: 1 };
     dlg.addEventListener('keydown', function (e) {
-      if (LEFT[e.key]) held.left = true;
-      else if (RIGHT[e.key]) held.right = true;
-      else if ((e.key === ' ' || e.key === 'Enter') && e.target === cv) { if (state !== 'play') begin(); }
-      else return;
+      var startKey = e.key === ' ' || e.key === 'Enter';
+      if (startKey && e.target.closest('button')) return;
+      if (!startKey && !LEFT[e.key] && !RIGHT[e.key]) return;
       e.preventDefault();
+      if (state !== 'play') { if (!e.repeat) begin(); return; }
+      if (LEFT[e.key]) { held.left = true; if (!e.repeat) basket.x = Math.max(0, basket.x - 6); }
+      if (RIGHT[e.key]) { held.right = true; if (!e.repeat) basket.x = Math.min(W - 20, basket.x + 6); }
+      target = null;
     });
     dlg.addEventListener('keyup', function (e) {
       if (LEFT[e.key]) held.left = false;
