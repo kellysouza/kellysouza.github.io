@@ -1443,7 +1443,7 @@
         era: 'Home galaxy', loose: true, quest: true, kind: 'comet', px: 35, py: 48, moons: [], el: cb
       };
       cb.style.left = qStar.px + '%'; cb.style.top = qStar.py + '%';
-      cb.addEventListener('click', function (e) { e.stopPropagation(); flyTo(qStar); });
+      cb.addEventListener('click', function (e) { e.stopPropagation(); flyTo(qStar); revealLog(); });
       map.appendChild(cb);
       questStars.push(qStar);
     });
@@ -1484,7 +1484,7 @@
         btn.style.top = star.py + '%';
         if (star.px > 75) btn.classList.add('edge-right');
         if (star.px < 20) btn.classList.add('edge-left');
-        btn.addEventListener('click', function (e) { e.stopPropagation(); flyTo(star); });
+        btn.addEventListener('click', function (e) { e.stopPropagation(); flyTo(star); revealLog(); });
         map.appendChild(btn);
         star.el = btn;
         // This planet's moons (projects), hidden until the ship arrives
@@ -1520,7 +1520,7 @@
           mb.innerHTML = '<span class="moon"></span><span class="name">' + moonData.title + '</span>';
           mb.style.left = 'calc(' + star.px + '% + ' + Math.round(Math.cos(a) * rad) + 'px)';
           mb.style.top = 'calc(' + star.py + '% + ' + Math.round(Math.sin(a) * rad) + 'px)';
-          mb.addEventListener('click', function (e) { e.stopPropagation(); showMoonLog(moonData); });
+          mb.addEventListener('click', function (e) { e.stopPropagation(); showMoonLog(moonData); revealLog(); });
           lastEl.after(mb);
           lastEl = mb;
           moonData.el = mb;
@@ -1708,6 +1708,11 @@
       else start();
     }
     function flyTo(star) { goTo(star.idx); }
+    // After a click on the map, bring the mission log into view if it's below the fold
+    function revealLog() {
+      var r = log.getBoundingClientRect();
+      if (r.bottom > window.innerHeight || r.top < 0) log.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
 
     function step(now) {
       if (!running) return;
