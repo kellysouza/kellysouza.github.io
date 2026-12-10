@@ -767,16 +767,19 @@
     .log .crumb-here { color: #ffd36e; }
 
     /* ================= Side quest mini-game ================= */
-    button.play-btn {
+    button.play-btn, a.play-btn {
       all: unset; cursor: pointer;
+      display: inline-block;
       padding: 0.4rem 0.65rem;
       font: 400 0.55rem/1.6 var(--px);
       color: #fff;
+      text-decoration: none;
       border: 2px solid #ff9ad8;
       background: #4a1f2a;
       box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
     }
-    button.play-btn:hover, button.play-btn:focus-visible { background: #7a2f4a; color: #ffe066; }
+    button.play-btn:hover, button.play-btn:focus-visible,
+    a.play-btn:hover, a.play-btn:focus-visible { background: #7a2f4a; color: #ffe066; }
     .game {
       width: min-content;
       padding: 0;
@@ -1513,7 +1516,7 @@
       eb.setAttribute('aria-label', 'A mysterious planet');
       var egg = {
         title: 'Planet Raccoon', sub: 'Secret planet · you found it!', egg: true, era: 'Home galaxy', loose: true, moons: [], el: eb,
-        html: '<p>Fun fact: as a teenager, I had a pet raccoon. Yes, really.</p><p class="links"><a href="heist.html">Play Trash Panda Galaxy Heist</a></p>'
+        html: '<p>Fun fact: as a teenager, I had a pet raccoon. Yes, really.</p><p class="links"><a class="play-btn" href="heist.html">Play Trash Panda Galaxy Heist</a></p>'
       };
       eb.addEventListener('click', function (e) { e.stopPropagation(); eb.classList.add('found'); showLog(egg); revealLog(); });
       map.appendChild(eb);
