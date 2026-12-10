@@ -30,27 +30,27 @@
     canvas { display: block; width: 100%; height: auto; image-rendering: auto; touch-action: none; cursor: crosshair; }
     .hud { display: flex; justify-content: space-between; gap: 1rem; width: min(100%, 960px); font-family: "Press Start 2P", monospace; font-size: 0.6rem; padding: 0.6rem 0.2rem; color: var(--muted); flex-wrap: wrap; }
     .hud b { color: var(--ring); font-weight: normal; }
-    .overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; text-align: center; padding: 1.5rem; background: rgba(2, 4, 13, 0.82); }
+    .overlay {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 0.85rem; text-align: center;
+      padding: 1.5rem; background: rgba(2, 4, 13, 0.82); overflow: auto;
+      -webkit-overflow-scrolling: touch;
+    }
     .overlay[hidden] { display: none; }
     .overlay h2 { font-family: "Press Start 2P", monospace; font-size: clamp(0.8rem, 3vw, 1.2rem); margin: 0; color: var(--ring); line-height: 1.6; }
     .overlay p { margin: 0; max-width: 34rem; line-height: 1.6; }
     .overlay ul { text-align: left; margin: 0; padding-left: 1.2rem; line-height: 1.7; max-width: 32rem; }
-    .btn { font-family: "Press Start 2P", monospace; font-size: 0.75rem; color: #0b1845; background: var(--ring); border: 3px solid #fff; padding: 0.8rem 1.2rem; cursor: pointer; box-shadow: 4px 4px 0 #0b1845; }
+    .btn { font-family: "Press Start 2P", monospace; font-size: 0.75rem; color: #0b1845; background: var(--ring); border: 3px solid #fff; padding: 0.8rem 1.2rem; cursor: pointer; box-shadow: 4px 4px 0 #0b1845; flex-shrink: 0; }
     .btn:hover { background: #fff; }
     .small { font-size: 0.85rem; color: var(--muted); }
+    .how-long { display: block; }
+    .how-short { display: none; margin: 0; max-width: 28rem; line-height: 1.55; }
     .leave {
       display: none; font-family: "Press Start 2P", monospace; font-size: 0.45rem;
       color: var(--muted); background: transparent; border: 2px solid #7a8ab8;
       padding: 0.45rem 0.6rem; cursor: pointer;
     }
-    .rotate-tip {
-      display: none; position: fixed; inset: 0; z-index: 20;
-      align-items: center; justify-content: center; text-align: center;
-      padding: 1.5rem; background: rgba(2, 4, 13, 0.92);
-      font-family: "Press Start 2P", monospace; font-size: 0.7rem; line-height: 1.8; color: var(--ring);
-    }
-
-    /* Phone / tablet: expand into a full-viewport landscape play shell */
+    /* Phone / tablet: full-viewport play shell (portrait or landscape) */
     body.play-fs {
       padding: 0; height: 100dvh; max-height: 100dvh; overflow: hidden;
       overscroll-behavior: none; touch-action: none;
@@ -59,32 +59,52 @@
     body.play-fs .leave { display: inline-block; }
     body.play-fs .hud {
       position: fixed; top: 0; left: 0; right: 0; z-index: 5;
-      width: 100%; max-width: none; gap: 0.55rem 0.9rem;
-      padding: 0.45rem 0.7rem; font-size: 0.48rem;
-      background: rgba(2, 4, 13, 0.82); justify-content: flex-start;
+      width: 100%; max-width: none; gap: 0.45rem 0.75rem;
+      padding: 0.55rem 0.7rem;
+      padding-top: max(0.55rem, env(safe-area-inset-top));
+      font-size: 0.48rem;
+      background: rgba(2, 4, 13, 0.9); justify-content: flex-start;
     }
     body.play-fs .hud .leave { margin-left: auto; }
     body.play-fs .stage {
-      position: fixed; left: 0; right: 0; bottom: 0; top: 1.7rem;
-      width: 100%; max-width: none; border: 0; box-shadow: none;
+      position: fixed; left: 0; right: 0; bottom: 0;
+      top: calc(2.1rem + env(safe-area-inset-top, 0px));
+      width: 100%; max-width: none; min-height: 0; border: 0; box-shadow: none;
       display: flex; align-items: center; justify-content: center;
+      background: #02040d;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      container-type: size;
     }
+    /* Keep the 320×200 playfield letterboxed and centered — never stretch or force landscape */
     body.play-fs canvas {
-      width: 100%; height: 100%;
-      object-fit: contain; background: #02040d;
+      width: min(100cqw, calc(100cqh * 320 / 200));
+      height: min(100cqh, calc(100cqw * 200 / 320));
+      background: #02040d;
     }
-    body.play-fs .overlay { padding: 1rem; }
-    body.play-fs .overlay ul { font-size: 0.9rem; }
-    body.play-fs.need-rotate .rotate-tip { display: flex; }
-    body.play-fs.need-rotate .stage, body.play-fs.need-rotate .hud { visibility: hidden; }
+    body.play-fs .overlay {
+      padding: 0.75rem; gap: 0.55rem; justify-content: flex-start;
+    }
+    body.play-fs .overlay h2 { font-size: 0.7rem; }
+    body.play-fs .overlay .btn { order: -1; margin-bottom: 0.15rem; }
+    body.play-fs .how-long { display: none; }
+    body.play-fs .how-short { display: block; font-size: 0.8rem; }
 
     @media (max-width: 720px) {
       body { padding: 1rem 0.75rem 1.5rem; }
       .hud { font-size: 0.48rem; gap: 0.45rem 0.7rem; }
       .tag { font-size: 0.9rem; }
-      .overlay { padding: 1rem; overflow: auto; }
-      .overlay ul { font-size: 0.9rem; }
-      .btn { font-size: 0.65rem; padding: 0.7rem 1rem; }
+      /* Tall enough that Start isn't crushed into a short canvas box */
+      .stage { min-height: min(70dvh, 28rem); display: flex; align-items: stretch; }
+      .stage canvas { align-self: center; }
+      .overlay {
+        position: absolute; inset: 0; justify-content: flex-start;
+        padding: 0.85rem 0.75rem 1rem; gap: 0.6rem;
+      }
+      .overlay h2 { font-size: 0.7rem; }
+      .overlay .btn { order: -1; width: min(100%, 18rem); }
+      .how-long { display: none; }
+      .how-short { display: block; font-size: 0.85rem; }
+      .btn { font-size: 0.65rem; padding: 0.75rem 1rem; }
     }
   </style>
 </head>
@@ -105,13 +125,14 @@
     <canvas id="game" width="320" height="200" tabindex="0" aria-label="Game area. Use arrow keys or WASD to move the raccoon. On a phone, drag with your thumb."></canvas>
     <div class="overlay" id="start">
       <h2>Trash Panda<br>Galaxy Heist</h2>
-      <ul>
+      <button class="btn" type="button" id="play">Start the heist</button>
+      <ul class="how-long">
         <li>Float around and grab <b>shiny space junk</b>.</li>
         <li>Bring it home to your <b>getaway UFO</b> at the bottom to stash it. The more you carry, the more it's worth.</li>
         <li>Stay out of the <b>searchlight</b>. Hide behind an asteroid, or duck into your UFO. Get caught and you drop everything you're holding.</li>
       </ul>
-      <p class="small">Arrow keys or WASD to move. On a phone, the game opens full-screen landscape — drag with your thumb. P to pause.</p>
-      <button class="btn" type="button" id="play">Start the heist</button>
+      <p class="how-short">Grab shiny junk, stash it in your UFO, and stay out of the searchlight. Drag with your thumb to move.</p>
+      <p class="small how-long">Arrow keys or WASD to move. On a phone, drag with your thumb. P to pause.</p>
     </div>
     <div class="overlay" id="end" hidden>
       <h2 id="end-title">Heist over</h2>
@@ -119,7 +140,6 @@
       <button class="btn" type="button" id="again">Heist again</button>
     </div>
   </div>
-  <div class="rotate-tip" id="rotate-tip" role="status">Rotate your phone<br>for the heist</div>
   <p class="small" style="margin-top:1rem">An original mini game made for fun. I had a pet raccoon as a teenager. The raccoon is real-ish; they really do like shiny things!</p>
 
   <script>
@@ -343,7 +363,8 @@
       light.width = 0.2 + Math.min(0.12, score * 0.004);
 
       // Movement: floaty, like a raccoon in zero-g
-      var ax = 0, ay = 0, acc = mobileShell ? 320 : 260;
+      var onPhone = wantsShell();
+      var ax = 0, ay = 0, acc = onPhone ? 340 : 260;
       if (keys.ArrowLeft || keys.a) ax -= 1;
       if (keys.ArrowRight || keys.d) ax += 1;
       if (keys.ArrowUp || keys.w) ay -= 1;
@@ -351,12 +372,17 @@
       // Thumb stick: drag relative to where you put your finger down (finger doesn't cover the raccoon)
       if (touch) {
         var tl = Math.hypot(touch.dx, touch.dy);
-        if (tl > 10) { ax = touch.dx / tl; ay = touch.dy / tl; }
+        if (tl > 4) {
+          // Strength scales with how far you drag, so a tiny nudge still counts
+          var power = Math.min(1, tl / 22);
+          ax = (touch.dx / tl) * power;
+          ay = (touch.dy / tl) * power;
+        }
       }
       var heavy = 1 - Math.min(0.45, carry.length * 0.07);  // greedy paws are slower paws
       P.vx += ax * acc * heavy * dt; P.vy += ay * acc * heavy * dt;
       P.vx *= Math.pow(0.08, dt); P.vy *= Math.pow(0.08, dt);
-      var max = (mobileShell ? 110 : 95) * heavy, sp = Math.hypot(P.vx, P.vy);
+      var max = (onPhone ? 120 : 95) * heavy, sp = Math.hypot(P.vx, P.vy);
       if (sp > max) { P.vx *= max / sp; P.vy *= max / sp; }
       P.x = Math.max(8, Math.min(W - 8, P.x + P.vx * dt));
       P.y = Math.max(34, Math.min(H - 8, P.y + P.vy * dt));
@@ -472,43 +498,24 @@
 
     function frame(now) {
       if (state !== 'play') return;
-      var dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+      // Guard against a first-frame timestamp earlier than last (same Chrome quirk as Special Delivery)
+      var dt = Math.max(0, Math.min(0.05, (now - last) / 1000 || 0)); last = now;
       update(dt); draw(now);
       if (state === 'play') requestAnimationFrame(frame);
     }
-    var mobileShell = window.matchMedia('(pointer: coarse)').matches || Math.min(window.innerWidth, window.innerHeight) < 700;
-    function wantsShell() { return mobileShell; }
-    function updateRotateHint() {
-      if (!document.body.classList.contains('play-fs')) {
-        document.body.classList.remove('need-rotate');
-        return;
-      }
-      var portrait = window.matchMedia('(orientation: portrait)').matches;
-      document.body.classList.toggle('need-rotate', portrait);
+    // Phones / tablets only. Don't force landscape or browser fullscreen: both are flaky on iOS
+    // and used to hide the game behind a "rotate" screen while the timer kept running.
+    function wantsShell() {
+      return window.matchMedia('(pointer: coarse), (hover: none)').matches
+        || Math.min(window.innerWidth, window.innerHeight) <= 820;
     }
     function enterShell() {
       if (!wantsShell()) return;
       document.body.classList.add('play-fs');
-      updateRotateHint();
-      var root = document.documentElement;
-      var req = root.requestFullscreen || root.webkitRequestFullscreen;
-      if (req) {
-        try { var p = req.call(root); if (p && p.catch) p.catch(function () { /* fullscreen blocked: shell still helps */ }); }
-        catch (err) { /* older webviews */ }
-      }
-      if (screen.orientation && screen.orientation.lock) {
-        screen.orientation.lock('landscape').catch(function () { /* iOS often denies; tip still shows */ });
-      }
     }
     function leaveShell() {
-      document.body.classList.remove('play-fs', 'need-rotate');
+      document.body.classList.remove('play-fs');
       touch = null;
-      if (document.fullscreenElement && document.exitFullscreen) {
-        document.exitFullscreen().catch(function () { /* ignore */ });
-      }
-      if (screen.orientation && screen.orientation.unlock) {
-        try { screen.orientation.unlock(); } catch (err) { /* ignore */ }
-      }
       if (state === 'play') pause();
     }
 
@@ -556,37 +563,46 @@
     window.addEventListener('keyup', function (e) { keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = false; });
     window.addEventListener('blur', function () { keys = {}; if (state === 'play') pause(); });
     document.addEventListener('visibilitychange', function () { if (document.hidden && state === 'play') pause(); });
-    window.addEventListener('orientationchange', updateRotateHint);
-    window.addEventListener('resize', updateRotateHint);
-    document.addEventListener('fullscreenchange', function () {
-      if (!document.fullscreenElement && document.body.classList.contains('play-fs') && state === 'menu') {
-        document.body.classList.remove('play-fs', 'need-rotate');
-      }
-    });
-
     function pt(e) {
       var r = cv.getBoundingClientRect();
-      return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H };
+      var src = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
+      return { x: (src.clientX - r.left) / r.width * W, y: (src.clientY - r.top) / r.height * H };
     }
-    cv.addEventListener('pointerdown', function (e) {
-      if (state !== 'play' && state !== 'paused') return;
-      var p = pt(e);
-      touch = { ox: p.x, oy: p.y, dx: 0, dy: 0 };
-      cv.setPointerCapture(e.pointerId);
-      e.preventDefault();
-    });
-    cv.addEventListener('pointermove', function (e) {
+    function stickFrom(p) {
       if (!touch) return;
-      var p = pt(e);
       touch.dx = p.x - touch.ox;
       touch.dy = p.y - touch.oy;
       // Soft clamp so a small thumb flick still steers hard
-      var lim = 36, len = Math.hypot(touch.dx, touch.dy);
+      var lim = 40, len = Math.hypot(touch.dx, touch.dy);
       if (len > lim) { touch.dx *= lim / len; touch.dy *= lim / len; }
-    });
-    ['pointerup', 'pointercancel'].forEach(function (ev) {
-      cv.addEventListener(ev, function () { touch = null; });
-    });
+    }
+    function startStick(e) {
+      if (state !== 'play' && state !== 'paused') return;
+      var p = pt(e);
+      touch = { ox: p.x, oy: p.y, dx: 0, dy: 0 };
+      if (e.pointerId != null && cv.setPointerCapture) {
+        try { cv.setPointerCapture(e.pointerId); } catch (err) { /* some phones deny capture */ }
+      }
+      e.preventDefault();
+    }
+    function moveStick(e) {
+      if (!touch) return;
+      stickFrom(pt(e));
+      e.preventDefault();
+    }
+    function endStick(e) {
+      touch = null;
+      if (e && e.preventDefault) e.preventDefault();
+    }
+    cv.addEventListener('pointerdown', startStick);
+    cv.addEventListener('pointermove', moveStick);
+    cv.addEventListener('pointerup', endStick);
+    cv.addEventListener('pointercancel', endStick);
+    // Older iOS Safari is more reliable with touch events than pointer events
+    cv.addEventListener('touchstart', startStick, { passive: false });
+    cv.addEventListener('touchmove', moveStick, { passive: false });
+    cv.addEventListener('touchend', endStick, { passive: false });
+    cv.addEventListener('touchcancel', endStick, { passive: false });
 
     // Draw a calm first frame behind the start screen
     reset(); draw(0);
